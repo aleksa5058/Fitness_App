@@ -78,6 +78,12 @@ export default function Settings() {
         onPress={() => router.push("/library")}
       />
       <Card
+        icon="download"
+        title="Import JSON"
+        detail="Preview a local food catalog"
+        onPress={() => router.push("/import")}
+      />
+      <Card
         icon="database"
         title="Local storage"
         detail="Your targets and food library are stored in SQLite on this device."

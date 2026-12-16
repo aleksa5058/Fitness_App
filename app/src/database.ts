@@ -16,28 +16,49 @@ export function migrate(db: Connection, foods: Food[]) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > 1) throw Error("Newer database version");
-  if (version === 1) return;
+  if (version > 2) throw Error("Newer database version");
+  if (version === 2) return;
   db.execSync("BEGIN IMMEDIATE");
   try {
-    db.execSync(`CREATE TABLE app_settings(id INTEGER PRIMARY KEY CHECK(id=1),calories REAL CHECK(calories>0),protein REAL CHECK(protein>0));
+    if (version === 0) {
+      db.execSync(`CREATE TABLE app_settings(id INTEGER PRIMARY KEY CHECK(id=1),calories REAL CHECK(calories>0),protein REAL CHECK(protein>0));
 INSERT INTO app_settings(id) VALUES(1);
 CREATE TABLE programs(id TEXT PRIMARY KEY,name TEXT NOT NULL);
 INSERT INTO programs VALUES('default','My program');
 CREATE TABLE food_definitions(id TEXT PRIMARY KEY NOT NULL,name TEXT NOT NULL CHECK(length(trim(name))>0),basis REAL NOT NULL CHECK(basis>0),unit TEXT NOT NULL CHECK(unit IN ('g','ml','serving')),kcal REAL NOT NULL CHECK(kcal>=0),protein REAL NOT NULL CHECK(protein>=0),carbs REAL NOT NULL CHECK(carbs>=0),fat REAL NOT NULL CHECK(fat>=0),source TEXT NOT NULL CHECK(source IN ('bundled','custom','imported')));`);
-    for (const { id, name, basis, nutrition: n } of foods)
-      db.runSync(
-        "INSERT INTO food_definitions VALUES(?,?,?,?,?,?,?,?,'bundled')",
-        id,
-        name,
-        basis.quantity,
-        basis.unit,
-        n.kcal,
-        n.protein_g,
-        n.carbs_g,
-        n.fat_g,
-      );
-    db.execSync("PRAGMA user_version=1; COMMIT");
+      for (const { id, name, basis, nutrition: n } of foods)
+        db.runSync(
+          "INSERT INTO food_definitions VALUES(?,?,?,?,?,?,?,?,'bundled')",
+          id,
+          name,
+          basis.quantity,
+          basis.unit,
+          n.kcal,
+          n.protein_g,
+          n.carbs_g,
+          n.fat_g,
+        );
+    }
+    db.execSync(`
+ALTER TABLE food_definitions ADD COLUMN brand TEXT NOT NULL DEFAULT '';
+ALTER TABLE food_definitions ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+ALTER TABLE food_definitions ADD COLUMN import_version INTEGER;
+CREATE TABLE food_logs(
+ id TEXT PRIMARY KEY NOT NULL,food_id TEXT REFERENCES food_definitions(id) ON DELETE SET NULL,
+ name TEXT NOT NULL,source TEXT NOT NULL,quantity REAL NOT NULL CHECK(quantity>0),
+ unit TEXT NOT NULL CHECK(unit IN ('g','ml','serving')),
+ kcal REAL NOT NULL CHECK(kcal>=0),protein REAL NOT NULL CHECK(protein>=0),
+ carbs REAL NOT NULL CHECK(carbs>=0),fat REAL NOT NULL CHECK(fat>=0),
+ meal TEXT NOT NULL,notes TEXT NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,
+ timestamp TEXT NOT NULL,zone TEXT NOT NULL);
+CREATE INDEX food_date ON food_logs(local_date,local_time);
+CREATE TABLE supplement_logs(
+ id TEXT PRIMARY KEY NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('Creatine','Whey')),dose REAL NOT NULL CHECK(dose>0),
+ linked_id TEXT UNIQUE REFERENCES food_logs(id) ON DELETE SET NULL,
+ notes TEXT NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,timestamp TEXT NOT NULL,zone TEXT NOT NULL,
+ CHECK(kind='Whey' OR linked_id IS NULL));
+CREATE INDEX supplement_date ON supplement_logs(local_date,local_time);
+PRAGMA user_version=2; COMMIT`);
   } catch (e) {
     db.execSync("ROLLBACK");
     throw e;

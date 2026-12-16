@@ -25,7 +25,8 @@ assert.equal(
   "Fitness_API_37",
 );
 migrate(capture, catalog.foods);
-const commit = sql.pop();
+const commit = "PRAGMA user_version=2; COMMIT;";
+sql[sql.length - 1] = sql.at(-1).split("PRAGMA user_version=2")[0];
 const input =
   [
     ".bail on",
@@ -46,7 +47,7 @@ const output = execFileSync("adb", ["-e", "shell", "sqlite3", ":memory:"], {
 assert.deepEqual(output.trim().split(/\s+/), [
   "0",
   "0",
-  "1",
+  "2",
   String(catalog.foods.length),
   "ok",
 ]);

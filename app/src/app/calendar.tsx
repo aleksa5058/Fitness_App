@@ -1,3 +1,4 @@
+import { Journal, AddButtons } from "../forms";
 import { useState } from "react";
 import { Text, View, Pressable } from "react-native";
 import {
@@ -95,11 +96,8 @@ export default function Calendar() {
       </View>
       <Text style={s.text}>{dayLabel(selected)}</Text>
       <Card icon="calendar" title="Planned" detail="No scheduled workouts." />
-      <Card
-        icon="book-open"
-        title="Journal"
-        detail="No entries for this date."
-      />
+      <AddButtons day={localKey(selected)} />
+      <Journal day={localKey(selected)} />
     </Page>
   );
 }

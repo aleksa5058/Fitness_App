@@ -1,10 +1,10 @@
-﻿# Fitness Tracker v1.0 implementation plan
+# Fitness Tracker v1.0 implementation plan
 
 [Approved specification](fitness_tracker_spec_v1_0_1.md) governs scope and acceptance.
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M2, nutrition.** M1 verified on Fitness_API_37. Check a box only
+**Current milestone — M3, workouts and activities.** M2 verified on Fitness_API_37. Check a box only
 after verification. Record commands, results, device details and remaining limitations
 in the milestone log. Scenario numbers refer to section 9 of the specification.
 
@@ -94,13 +94,13 @@ file sharing outside database transactions and handle failures separately.
 
 ## M2 — Nutrition
 
-- [ ] Build food search, custom foods, one-off entries, editable targets,
+- [x] Build food search, custom foods, one-off entries, editable targets,
   supplements, daily totals and Today summaries. Support edits, date changes
   and confirmed deletion. Keep whey dose-only or linked once.
-- [ ] Add Settings food JSON picker, size bound before parsing, schema validation,
+- [x] Add Settings food JSON picker, size bound before parsing, schema validation,
   duplicate preview, explicit selection, transactional import and result report.
   Skip matching IDs by default. Flag matching names with different IDs.
-- [ ] Verify 200 g yields 330 kcal and 62 g protein for the reference food,
+- [x] Verify 200 g yields 330 kcal and 62 g protein for the reference food,
   edits update both dates, library changes preserve history, whey counts once
   and malformed imports leave data intact (2, 7, 11).
 
@@ -167,6 +167,7 @@ Keep main buildable once the scaffold lands.
 | 2026-12-16 | M0 started | Initial docs pushed, Windows tools inspected | Install and verify toolchain |
 | 2026-12-16 | M0 build verified | Gradle debug build, API 37 cold launch and SQLite integrity check passed with local network access denied | M1 migrations, seed and navigation |
 | 2026-12-16 | M1 verified | Bundled x86_64 build, offline launch, tabs, calendar, settings restart, 26 foods, SQLite rollback, date tests, lint and TypeScript passed | M2 food logs, supplements and imports |
+| 2026-12-16 | M2 verified | API 37 upgrade, food save, restart, delete, custom food, linked whey and file import passed. Automated tests cover date edits, snapshots, malformed data and rollback. | M3 exercises and sessions |
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 

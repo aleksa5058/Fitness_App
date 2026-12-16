@@ -1,47 +1,78 @@
-import { useSQLiteContext } from "expo-sqlite";
-import { Text, View, TextInput } from "react-native";
 import { useState } from "react";
-import { Page, s, muted } from "../ui";
-type Food = {
-  id: string;
-  name: string;
-  basis: number;
-  unit: string;
-  kcal: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-};
+import { Text, View } from "react-native";
+import { useSQLiteContext } from "expo-sqlite";
+import { router, useLocalSearchParams } from "expo-router";
+import { Page, s, Action } from "../ui";
+import { Input, Button, macros, displayName, useRefresh } from "../forms";
+import type { Food } from "../food";
 export default function Library() {
-  const [q, set] = useState("");
-  const foods = useSQLiteContext().getAllSync<Food>(
-    "SELECT * FROM food_definitions WHERE instr(lower(name),lower(?))>0 ORDER BY name",
-    q.trim(),
+  useRefresh();
+  const db = useSQLiteContext(),
+    { day } = useLocalSearchParams<{ day?: string }>();
+  const [q, set] = useState(""),
+    [limit, more] = useState(25);
+  const args = [q.trim()];
+  const filter =
+    " FROM food_definitions WHERE instr(lower(name||' '||brand),lower(?))";
+  const foods = db.getAllSync<Food>(
+    "SELECT *" + filter + " ORDER BY name LIMIT ?",
+    ...args,
+    limit,
   );
+  const count = db.getFirstSync<{ n: number }>(
+    "SELECT count(*) n" + filter,
+    ...args,
+  )!.n;
   return (
     <Page back title="Food library" sub="Approximate nutritional values">
-      <TextInput
-        accessibilityLabel="Search foods"
+      <Input
+        label="Search foods"
         value={q}
-        onChangeText={set}
-        style={s.input}
-        placeholder="Search foods"
-        placeholderTextColor={muted}
+        set={(v) => {
+          set(v);
+          more(25);
+        }}
+        hint="Name or brand"
+      />
+      <Button
+        primary
+        title="+ Custom food"
+        onPress={() => router.push("/food?definition=yes")}
       />
       <Text style={s.label}>
-        {foods.length === 0 ? "No matching foods" : foods.length + " results"}
+        {count ? count + " results" : "No matching foods"}
       </Text>
       {foods.map((f) => (
         <View key={f.id} style={s.card}>
-          <Text style={s.text}>{f.name}</Text>
-          <Text style={[s.text, { color: "#90D4B4" }]}>
-            {f.kcal} kcal per {f.basis} {f.unit}
-          </Text>
+          <View style={s.row}>
+            <Text style={[s.text, { flex: 1 }]}>{displayName(f)}</Text>
+            <Action
+              icon="edit-2"
+              label={"Edit " + f.name}
+              onPress={() =>
+                router.push({
+                  pathname: "/food",
+                  params: { food: f.id, definition: "yes" },
+                })
+              }
+            />
+          </View>
           <Text style={s.sub}>
-            {f.protein} g protein · {f.carbs} g carbs · {f.fat} g fat
+            {f.source} · per {f.basis} {f.unit}
           </Text>
+          <Text style={s.text}>{macros(f)}</Text>
+          {!!f.notes && <Text style={s.sub}>{f.notes}</Text>}
+          <Button
+            title="Log this food"
+            onPress={() =>
+              router.push({ pathname: "/food", params: { food: f.id, day } })
+            }
+          />
         </View>
       ))}
+      {count > limit && (
+        <Button title="Show more" onPress={() => more(limit + 25)} />
+      )}
     </Page>
   );
 }

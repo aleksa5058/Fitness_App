@@ -1,3 +1,6 @@
+import { totals, fmt } from "../../food";
+import { localKey } from "../../domain";
+import { Journal } from "../../forms";
 import { useFocusEffect, router } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
@@ -13,6 +16,9 @@ export default function Today() {
       set(goals(db));
     }, [db]),
   );
+  const date = useToday(),
+    day = localKey(date),
+    summary = totals(db, day);
   const data = [
     ["Consumed", "sun", "kcal", targets.calories],
     ["Activity burn", "activity", "kcal", null],
@@ -20,7 +26,7 @@ export default function Today() {
     ["Weekly Quests", "award", "", null],
   ] as const;
   return (
-    <Page title="Today" sub={dayLabel(useToday())} calendar settings>
+    <Page title="Today" sub={dayLabel(date)} calendar settings>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         {data.map(([title, icon, unit, target]) => (
           <View
@@ -34,7 +40,12 @@ export default function Today() {
               </Text>
             </View>
             <Text style={s.title}>
-              — <Text style={s.sub}>{unit}</Text>
+              {icon === "sun"
+                ? fmt(summary.kcal)
+                : icon === "zap"
+                  ? fmt(summary.protein)
+                  : "—"}{" "}
+              <Text style={s.sub}>{unit}</Text>
             </Text>
             <Text style={s.sub}>
               {target
@@ -43,22 +54,34 @@ export default function Today() {
                   ? "No active quests"
                   : icon === "activity"
                     ? "No estimate"
-                    : "No entries yet"}
+                    : summary.n
+                      ? "Recorded"
+                      : "No entries yet"}
             </Text>
             {target !== null && (
               <View
                 style={{ height: 4, backgroundColor: field, borderRadius: 4 }}
-              />
+              >
+                <View
+                  style={{
+                    height: 4,
+                    backgroundColor: mint,
+                    borderRadius: 4,
+                    width: (Math.min(
+                      100,
+                      ((icon === "sun" ? summary.kcal : summary.protein) /
+                        target) *
+                        100,
+                    ) + "%") as `${number}%`,
+                  }}
+                />
+              </View>
             )}
           </View>
         ))}
       </View>
       <Text style={s.label}>Today’s journal</Text>
-      <Card
-        title="No entries today"
-        detail="Your food, workouts and activities will appear here."
-        icon="book-open"
-      />
+      <Journal day={day} />
       {!targets.calories && !targets.protein && (
         <Card
           title="Set daily targets"

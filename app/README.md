@@ -4,10 +4,29 @@ Double-click **Start Fitness Tracker.cmd** in the repository root on the configu
 It opens Fitness_API_37 if needed and starts the installed app. The bundled x86_64
 preview runs without Metro or internet. The launcher does not rebuild changed code.
 
-Try Today → Settings to change daily targets, Nutrition → Food library to search
-26 bundled foods, and Calendar to select dates. The five tabs show empty states
-until logging arrives. The add menu links to sections. See the
-[implementation plan](../Docs/IMPLEMENTATION_PLAN.md) for future workflows.
+## Nutrition
+
+Use **Nutrition** to choose a day, then add a food or supplement. The global
+plus menu starts a new entry for today. Calendar also supports dated entries.
+Enter local dates as YYYY-MM-DD and times as HH:MM. Tap a journal record to
+edit it or confirm deletion. Choose daily reference targets in Today → Settings.
+
+- Search by food or brand, use a one-off entry, or create a custom food under
+  Food library. Enter nutrition for the chosen reference amount. Servings use
+  one serving as the basis. Quantity changes scale nutrients before manual
+  adjustments. Changes to the catalog preserve previously logged values.
+- Creatine and whey default to dose only. For whey, link a food on the same
+  day or add a gram-based food with the dose. Only food logs contribute to
+  totals. Edit linked nutrition separately from the dose. Unlink before moving
+  a linked food to another day. Deleting the supplement retains the food.
+- Use Settings → Import JSON for the [v1 catalog](../Docs/fitness_tracker_food_library_starter.json).
+  The Android picker copies the selection to cache before validation. Limit
+  files to 1 MiB and 2,000 rows. The preview skips invalid rows and duplicate
+  IDs. Matching names default to skip or can be imported separately. Only
+  confirmed valid rows are written, in one transaction. No backup restore here.
+
+Workouts, stats and quests are still previews. See the
+[implementation plan](../Docs/IMPLEMENTATION_PLAN.md).
 
 ## Local emulator build
 
@@ -26,7 +45,7 @@ script shortens C++ paths for Ninja. It applies only to this invocation.
     npx.cmd expo lint
     npx.cmd expo install --check
     npx.cmd expo-doctor
-    node --test tests/foundation.mjs
+    node --test tests/foundation.mjs tests/nutrition.mjs
     node tests/android-sqlite.mjs
     npx.cmd expo prebuild --platform android --no-install
     $env:NODE_ENV = 'production'
@@ -40,6 +59,8 @@ This is an emulator preview signed with the local debug key. Reserve phone
 testing for a separately signed ARM64 build. Before release review the merged
 manifest, backup policy, network activity and remaining npm advisories.
 
-SQLite stores targets, program and food definitions in app-private fitness.db.
-Version 1 seeds assets/foods.json once. The catalog is copied from the Docs
+SQLite stores targets, program, foods, food logs and supplement logs in app-private fitness.db.
+Version 1 seeds assets/foods.json once. Version 2 adds food and supplement history and import metadata. The catalog is copied from the Docs
 starter file. Use migrations for later updates. Uninstalling removes local data.
+
+M2 compatibility note (2026-12-16) — Expo Doctor reported 19/20 checks. Expo 58.1.4 and Router 58.1.1 were recommended, but the required expo-modules-core 58.2.3 tarball returned HTTP 404. Keep the tested lockfile until a full upgrade can be verified.

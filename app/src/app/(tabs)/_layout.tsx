@@ -12,10 +12,10 @@ const tabs = [
   ["quests", "Quests", "award"],
 ] as const;
 const items: [string, Glyph, string][] = [
-  ["Food", "coffee", "/nutrition"],
+  ["Food", "coffee", "/food"],
   ["Workout", "layers", "/workouts"],
   ["Activity", "activity", "/workouts"],
-  ["Supplement", "droplet", "/nutrition"],
+  ["Supplement", "droplet", "/supplement"],
   ["Measurement", "sliders", "/stats"],
 ];
 export default function Layout() {
@@ -97,7 +97,7 @@ export default function Layout() {
             <Action label="Close" icon="x" onPress={() => setOpen(false)} />
           </View>
           <Text style={s.sub}>
-            Explore each section. Logging forms are coming soon.
+            Log food or supplements. Other sections are in preview.
           </Text>
           {items.map(([title, icon, path]) => (
             <Pressable
@@ -105,7 +105,9 @@ export default function Layout() {
               accessibilityRole="button"
               onPress={() => {
                 setOpen(false);
-                router.navigate(path as "/nutrition" | "/workouts" | "/stats");
+                router.navigate(
+                  path as "/food" | "/supplement" | "/workouts" | "/stats",
+                );
               }}
               style={[s.row, { minHeight: 50 }]}
             >
