@@ -36,7 +36,7 @@ test("migration rolls back invalid seed and preserves existing settings on repea
     c.getFirstSync("SELECT calories FROM app_settings").calories,
     2100,
   );
-  db.exec("PRAGMA user_version=6");
+  db.exec("PRAGMA user_version=7");
   assert.throws(() => migrate(c, catalog.foods), /Newer/);
   db.close();
 });

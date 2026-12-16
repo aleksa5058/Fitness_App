@@ -33,7 +33,8 @@
       "expo-sqlite",
       "expo-router",
       "expo-font",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-sharing"
     ],
     "scheme": "fitnesstracker"
   }

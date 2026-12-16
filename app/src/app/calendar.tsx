@@ -1,6 +1,7 @@
+import { router } from "expo-router";
 import { DayPlans } from "../planning-ui";
 import { StartButtons } from "../training-ui";
-import { Journal, AddButtons } from "../forms";
+import { Button, Journal, AddButtons } from "../forms";
 import { useState } from "react";
 import { Text, View, Pressable } from "react-native";
 import {
@@ -101,6 +102,15 @@ export default function Calendar() {
       <Text style={s.label}>Journal</Text>
       <AddButtons day={localKey(selected)} />
       <StartButtons day={localKey(selected)} />
+      <Button
+        title="+ Body measurement"
+        onPress={() =>
+          router.push({
+            pathname: "/measurement",
+            params: { day: localKey(selected) },
+          })
+        }
+      />
       <Journal day={localKey(selected)} />
     </Page>
   );

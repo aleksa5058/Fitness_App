@@ -1,17 +1,15 @@
 export function localKey(date: Date) {
   return [
-    date.getFullYear(),
+    String(date.getFullYear()).padStart(4, "0"),
     String(date.getMonth() + 1).padStart(2, "0"),
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 }
 export function shift(date: Date, days: number) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate() + days,
-    12,
-  );
+  const next = new Date(date);
+  next.setHours(12, 0, 0, 0);
+  next.setDate(next.getDate() + days);
+  return next;
 }
 export function monday(date: Date) {
   return shift(date, -((date.getDay() + 6) % 7));
@@ -56,9 +54,14 @@ export function parseDisplayDate(value: string) {
   if (!match) return null;
   const [, day, month, year] = match;
   const isoDay = [year, month, day].join("-");
+  return isIsoDay(isoDay) ? isoDay : null;
+}
+
+export function isIsoDay(isoDay: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDay)) return false;
   const date = new Date(isoDay + "T12:00:00Z");
-  return Number.isFinite(date.getTime()) &&
+  return (
+    Number.isFinite(date.getTime()) &&
     date.toISOString().slice(0, 10) === isoDay
-    ? isoDay
-    : null;
+  );
 }

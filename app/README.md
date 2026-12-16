@@ -71,8 +71,32 @@ of the daily reference, uses today's food saves and alerts once per local day.
 Schema 4 adds plans, Quest rules, reminder preferences and daily alert history.
 Schema 5 preserves existing Quest goals and adds per-Workout requirements.
 
-Charts and recovery are scheduled for M5. See the
-[implementation plan](../Docs/IMPLEMENTATION_PLAN.md).
+## Stats, exports and recovery
+
+Use Stats to choose a recorded date range and view daily or weekly nutrition
+and activity charts, strength progress, Quest progress or body measurements.
+Use the plus menu, Stats or Calendar to record weight or circumference.
+Tap a measurement in Stats or the journal to edit or delete it.
+
+**Export Stats** in Stats and Settings creates a ZIP with UTF-8 CSV files
+and a manifest. Pick a folder such as a subfolder of Documents, or use the
+Android share sheet. Android restricts direct access to certain folder roots.
+Custom boundaries are inclusive. The This week and Last 12 weeks presets end
+today. Rollups include recorded dates, and unknown exercise estimates are blank.
+Activity-adjusted intake subtracts known logged exercise calories from recorded food.
+
+**Export Backup** in Settings saves a complete JSON snapshot. **Restore Backup**
+accepts a format 1 backup from schema 6, up to 32 MiB and 250,000 rows. Preview
+the file before confirming replacement of local data. The app validates IDs,
+values and references and applies replacement in one SQLite transaction.
+Reminder preferences are restored and schedules are reconciled with Android.
+Stats ZIPs and food catalog imports use their own formats.
+
+Exports are unencrypted. Anyone with the file can read it. Files saved to a
+chosen folder stay there until you remove them. Private copies created for the
+share sheet are eligible for cleanup after 24 hours, on a later app launch or
+export. Use the [implementation plan](../Docs/IMPLEMENTATION_PLAN.md) to track
+release verification.
 
 ## Local emulator build
 
@@ -91,7 +115,7 @@ script shortens C++ paths for Ninja. It applies only to this invocation.
     npx.cmd expo lint
     npx.cmd expo install --check
     npx.cmd expo-doctor
-    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs tests/planning.mjs
+    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs tests/planning.mjs tests/stats-recovery.mjs tests/planning.mjs
     node tests/android-sqlite.mjs
     npx.cmd expo prebuild --platform android --no-install
     $env:NODE_ENV = 'production'

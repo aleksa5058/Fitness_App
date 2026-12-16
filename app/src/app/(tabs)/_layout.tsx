@@ -16,7 +16,7 @@ const items = [
   ["Workout", "layers", "/session?kind=Workout"],
   ["Activity", "activity", "/session?kind=Activity"],
   ["Supplement", "droplet", "/supplement"],
-  ["Measurement", "sliders", "/stats"],
+  ["Measurement", "sliders", "/measurement"],
 ] as const;
 export default function Layout() {
   const [open, setOpen] = useState(false);
@@ -96,9 +96,6 @@ export default function Layout() {
             <Text style={s.title}>New entry</Text>
             <Action label="Close" icon="x" onPress={() => setOpen(false)} />
           </View>
-          <Text style={s.sub}>
-            Choose what to log. Measurements are in preview.
-          </Text>
           {items.map(([title, icon, path]) => (
             <Pressable
               key={title}

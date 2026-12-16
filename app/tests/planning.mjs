@@ -231,7 +231,9 @@ test("specific Workout Quests require each named Workout, including after migrat
     template.id,
     4,
   );
-  db.execSync("DROP TABLE quest_workout_requirements; PRAGMA user_version=4;");
+  db.execSync(
+    "DROP TABLE body_measurements; DROP TABLE quest_workout_requirements; PRAGMA user_version=4;",
+  );
   migrate(db, catalog.foods);
   assert.deepEqual(quests(db, quest.id)[0].requirements, [
     { workout_id: template.id, workout_name: template.name, required: 4 },

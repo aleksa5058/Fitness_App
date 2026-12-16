@@ -89,10 +89,24 @@ export default function Settings() {
         detail="Preview a local food catalog"
         onPress={() => router.push("/import")}
       />
+      <Text style={s.label}>Data management</Text>
       <Card
-        icon="database"
-        title="Local storage"
-        detail="Your targets and food library are stored in SQLite on this device."
+        icon="download"
+        title="Export Stats"
+        detail="Share or save CSV reports in a ZIP"
+        onPress={() => router.push("/export-stats")}
+      />
+      <Card
+        icon="save"
+        title="Export Backup"
+        detail="Save a complete JSON backup"
+        onPress={() => router.push("/backup")}
+      />
+      <Card
+        icon="rotate-ccw"
+        title="Restore Backup"
+        detail="Preview a backup before replacing local data"
+        onPress={() => router.push("/backup?mode=restore")}
       />
     </Page>
   );

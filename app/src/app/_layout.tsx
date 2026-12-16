@@ -5,11 +5,13 @@ import { SQLiteProvider } from "expo-sqlite";
 import { useFonts } from "expo-font";
 import Icon from "@expo/vector-icons/Feather";
 import { View, Text } from "react-native";
-import { useState } from "react";
+import { cleanStagedExports } from "../local-files";
+import { useEffect, useState } from "react";
 import { migrate } from "../database";
 import { s, bg } from "../ui";
 import catalog from "../../assets/foods.json";
 export default function Root() {
+  useEffect(() => cleanStagedExports(), []);
   const [loaded, fontError] = useFonts(Icon.font);
   const [failed, setFailed] = useState(false);
   if (failed || fontError)

@@ -11,13 +11,14 @@ type Food = {
   };
 };
 type Connection = Pick<SQLiteDatabase, "execSync" | "getFirstSync" | "runSync">;
+export const schemaVersion = 6;
 export function migrate(db: Connection, foods: Food[]) {
   db.execSync("PRAGMA foreign_keys=ON;");
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > 5) throw Error("Newer database version");
-  if (version === 5) return;
+  if (version > schemaVersion) throw Error("Newer database version");
+  if (version === schemaVersion) return;
   db.execSync("BEGIN IMMEDIATE");
   try {
     if (version === 0) {
@@ -92,7 +93,8 @@ CREATE TABLE reminder_settings(
 INSERT INTO reminder_settings(id) VALUES(1);
 CREATE TABLE calorie_alert_days(local_date TEXT PRIMARY KEY NOT NULL);
 `);
-    db.execSync(`
+    if (version < 5)
+      db.execSync(`
 CREATE TABLE quest_workout_requirements(
  quest_id TEXT NOT NULL REFERENCES quests(id) ON DELETE CASCADE,
  workout_id TEXT NOT NULL, workout_name TEXT NOT NULL,
@@ -106,7 +108,16 @@ INSERT INTO quest_workout_requirements
  ),'Archived Workout'),q.target
  FROM quests q LEFT JOIN workouts w ON w.id=q.filter_value
  WHERE q.metric='workouts' AND q.filter_kind='workout';
-PRAGMA user_version=5; COMMIT`);
+`);
+    db.execSync(`
+CREATE TABLE body_measurements(
+ id TEXT PRIMARY KEY NOT NULL, measurement_type TEXT NOT NULL CHECK(measurement_type IN ('Weight','Waist','Hips','Chest','Upper arm','Thigh','Calf','Neck','Other circumference')),
+ value REAL NOT NULL CHECK(value>0 AND value<=10000),
+ unit TEXT NOT NULL CHECK((measurement_type='Weight' AND unit='kg') OR (measurement_type<>'Weight' AND unit='cm')),
+ notes TEXT NOT NULL, local_date TEXT NOT NULL, local_time TEXT NOT NULL, timestamp TEXT NOT NULL, zone TEXT NOT NULL
+);
+CREATE INDEX measurement_date ON body_measurements(local_date,local_time);
+PRAGMA user_version=${schemaVersion}; COMMIT`);
   } catch (e) {
     db.execSync("ROLLBACK");
     throw e;

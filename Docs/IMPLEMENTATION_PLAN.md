@@ -4,7 +4,7 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M5, statistics and recovery.** M4 verified on Fitness_API_37. Check a box only
+**Current milestone — M6, release verification.** M5 verified on Android API 37. Check a box only
 after verification. Record commands, results, device details and remaining limitations
 in the milestone log. Scenario numbers refer to section 9 of the specification.
 
@@ -127,16 +127,16 @@ file sharing outside database transactions and handle failures separately.
 
 ## M5 — Stats and recovery
 
-- [ ] Add optional measurements, range controls and charts for nutrition,
+- [x] Add optional measurements, range controls and charts for nutrition,
   strength, activity and Quests. Label food minus known exercise calories
   as activity-adjusted intake. Explain it is not a true caloric deficit.
-- [ ] Export all section 7 CSVs plus exercise_metrics.csv and manifest.json
+- [x] Export all section 7 CSVs plus exercise_metrics.csv and manifest.json
   in one ZIP from Stats and Settings. Verify UTF-8, quoting, spreadsheet formula
   safety, units, inclusive ranges, blank values and totals against fixtures.
-- [ ] Keep full versioned JSON backup separate from catalog import. Validate
+- [x] Keep full versioned JSON backup separate from catalog import. Validate
   size, schema, IDs and references, preview and confirm replacement. Restore
   atomically, reconcile reminders and clean private temporary files.
-- [ ] Parse a 30-day export independently. Round-trip a populated backup on a
+- [x] Parse a 30-day export independently. Round-trip a populated backup on a
   clean install. Inject invalid references and a mid-restore failure and verify
   unchanged data (10, 12). Recheck charts after edits and restores.
 
@@ -170,6 +170,7 @@ Keep main buildable once the scaffold lands.
 | 2026-12-16 | M2 verified | API 37 upgrade, food save, restart, delete, custom food, linked whey and file import passed. Automated tests cover date edits, snapshots, malformed data and rollback. | M3 exercises and sessions |
 | 2026-12-16 | M3 verified | API 37 restart retained 12 reps at 8, 8 and 10 kg (312 kg volume) after template edit. Walk retained 5 km without kcal. Override, deletion and quick-add passed. 11 checks passed. | M4 planning and Weekly Quests. Recheck charts in M5. |
 | 2026-12-16 | M4 verified | API 37 upgrade, Quest progress, plan reschedule/skip/complete and alarm cancellation, denied permissions, Sunday reminder and once-daily calorie alerts verified. 14 checks passed. | M5 statistics and recovery |
+| 2026-12-16 | M5 verified | API 37 offline clean-install restore, invalid link rejection, complete 15-table JSON round-trip, chart edits and restore, reminder reconciliation, and independently parsed 30-day ZIP. 22 checks passed including simulated mid-restore rollback. | M6 release audit and A35 APK |
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 

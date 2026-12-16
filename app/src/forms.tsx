@@ -1,3 +1,4 @@
+import type { Measurement } from "./measurements";
 import { displayDate } from "./domain";
 import {
   history,
@@ -281,6 +282,27 @@ export function TrainingCard({
     />
   );
 }
+export function MeasurementCard({
+  row,
+  showDate = false,
+}: {
+  row: Measurement;
+  showDate?: boolean;
+}) {
+  return (
+    <Button
+      title={[
+        showDate ? displayDate(row.local_date) : row.local_time,
+        row.measurement_type,
+        fmt(row.value) + " " + row.unit,
+      ].join(" · ")}
+      onPress={() =>
+        router.push({ pathname: "/measurement", params: { id: row.id } })
+      }
+    />
+  );
+}
+
 export function Journal({
   day,
   nutritionOnly = false,
@@ -299,20 +321,33 @@ export function Journal({
     day,
   );
   const training = nutritionOnly ? [] : history(db, { day });
-  if (!foods.length && !doses.length && !training.length)
+  const measurements = nutritionOnly
+    ? []
+    : db.getAllSync<Measurement>(
+        "SELECT * FROM body_measurements WHERE local_date=?",
+        day,
+      );
+  if (
+    !foods.length &&
+    !doses.length &&
+    !training.length &&
+    !measurements.length
+  )
     return (
       <Card
         title="No entries yet"
-        detail="Add food or a supplement to start your journal."
+        detail="Saved entries for this day appear here."
         icon="book-open"
       />
     );
   return (
     <>
-      {[...foods, ...doses, ...training]
+      {[...foods, ...doses, ...training, ...measurements]
         .sort((a, b) => b.local_time.localeCompare(a.local_time))
         .map((l) =>
-          "entries" in l ? (
+          "measurement_type" in l ? (
+            <MeasurementCard key={l.id} row={l} />
+          ) : "entries" in l ? (
             <TrainingCard key={l.id} log={l} />
           ) : "dose" in l ? (
             <Card
