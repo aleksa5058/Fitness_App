@@ -95,12 +95,11 @@ Stats ZIPs and food catalog imports use their own formats.
 Exports are unencrypted. Anyone with the file can read it. Files saved to a
 chosen folder stay there until you remove them. Private copies created for the
 share sheet are eligible for cleanup after 24 hours, on a later app launch or
-export. Use the [implementation plan](../Docs/IMPLEMENTATION_PLAN.md) to track
-release verification.
+export. See the [implementation plan](../Docs/IMPLEMENTATION_PLAN.md) for release progress.
 
 ## Local emulator build
 
-Node 24.22.3, npm 11.19.1, Microsoft OpenJDK 17.0.21.1, Expo 58.1.3,
+Node 24.22.3, npm 11.19.1, Microsoft OpenJDK 17.0.21.1, Expo 58.1.4,
 React Native 0.88.2, React 19.3.0 and Gradle 9.4.1. Android platform 37.0,
 target 36, Build-Tools 37.0.0, Platform-Tools 37.0.3, NDK 27.1.12297006,
 CMake 3.22.1. See package-lock.json for resolved versions.
@@ -115,7 +114,7 @@ script shortens C++ paths for Ninja. It applies only to this invocation.
     npx.cmd expo lint
     npx.cmd expo install --check
     npx.cmd expo-doctor
-    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs tests/planning.mjs tests/stats-recovery.mjs tests/planning.mjs
+    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs tests/planning.mjs tests/stats-recovery.mjs
     node tests/android-sqlite.mjs
     npx.cmd expo prebuild --platform android --no-install
     $env:NODE_ENV = 'production'
@@ -125,12 +124,48 @@ script shortens C++ paths for Ninja. It applies only to this invocation.
     adb -e install -r android/app/build/outputs/apk/release/app-release.apk
     & '..\Start Fitness Tracker.cmd'
 
-This is an emulator preview signed with the local debug key. Reserve phone
-testing for a separately signed ARM64 build. Before release review the merged
-manifest, backup policy, network activity and remaining npm advisories.
+This emulator preview uses the debug key. The signed phone APK uses a local
+release key and a higher build number. Android treats these signatures as
+different app identities for updates. Export a full backup before moving data
+from the emulator preview to a phone or replacing an older debug installation.
 
 SQLite stores targets, program, foods, food logs and supplement logs in app-private fitness.db.
 Version 1 seeds assets/foods.json once. Version 2 adds food and supplement history and import metadata. The catalog is copied from the Docs
 starter file. Use migrations for later updates. Uninstalling removes local data.
 
-M2 compatibility note (2026-12-16) — Expo Doctor reported 19/20 checks. Expo 58.1.4 and Router 58.1.1 were recommended, but the required expo-modules-core 58.2.3 tarball returned HTTP 404. Keep the tested lockfile until a full upgrade can be verified.
+## Signed APK for the Galaxy A35
+
+From `app/` in a clean checkout, with the SDK and JDK environment listed above,
+run the local build script.
+
+    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\build-android-release.ps1
+
+The script installs locked dependencies, generates the native project, builds
+a bundled APK, checks 16 KB ZIP alignment, and verifies the release signature.
+The APK and its SHA-256 and signature reports land in the repository's local
+`release/` folder. The default APK supports ARM64 and x86-64 so the same
+signed file can be exercised on the emulator. Install steps and the fifteen
+acceptance scenarios are in the [Galaxy A35 checklist](../Docs/GALAXY_A35_ACCEPTANCE.md).
+
+Future updates must reuse the release signing key and retain the app ID
+`com.aleksa5058.fitnesstracker`. Increase `expo.android.versionCode` for each
+new build. The Windows build script reuses the PKCS#12 keystore under
+`%LOCALAPPDATA%\FitnessTrackerSigning`. Its passphrase is stored beside it
+in a DPAPI file accessible to the Windows account that created it. Keep the
+keystore and a separately recoverable copy of its passphrase in secure storage
+before moving the build to another Windows account or PC. The DPAPI file alone
+is dependent on the originating Windows account. Both signing files stay
+outside Git. See [Android signing guidance](https://developer.android.com/studio/publish/app-signing).
+
+## Release storage and privacy
+
+The signed release has no Android internet permission. Reminders are local
+and optional. Imports read selected JSON files through Android’s document
+picker with a byte limit. Stats and backup exports use the system folder
+picker or share sheet and are readable by anyone with the file.
+
+The SQLite database is in app-private storage. Android cloud backup and
+device-transfer rules explicitly exclude app storage. Use the app’s full JSON
+backup and restore to move data between installations. Clearing app storage
+or uninstalling removes the local database. The Samsung transfer behavior
+still needs a physical-device check. [Android backup behavior](https://developer.android.com/identity/data/autobackup)
