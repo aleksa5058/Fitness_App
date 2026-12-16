@@ -1,3 +1,4 @@
+import { calorieHeadsUp } from "../reminders";
 import { useState } from "react";
 import { Text } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -6,6 +7,7 @@ import { randomUUID } from "expo-crypto";
 import { Page, s } from "../ui";
 import { localKey, numberValue } from "../domain";
 import {
+  totals,
   type Dose,
   type Log,
   type Food,
@@ -76,6 +78,7 @@ export default function Supplement() {
             ...portion(food, dose, food.basis),
           }
         : undefined;
+    const before = entry ? totals(db, day).kcal : 0;
     putDose(
       db,
       {
@@ -88,6 +91,7 @@ export default function Supplement() {
       },
       entry,
     );
+    if (entry) calorieHeadsUp(db, day, before);
   }
   const q = Number(amount.replace(",", "."));
   return (

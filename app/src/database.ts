@@ -16,8 +16,8 @@ export function migrate(db: Connection, foods: Food[]) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > 3) throw Error("Newer database version");
-  if (version === 3) return;
+  if (version > 4) throw Error("Newer database version");
+  if (version === 4) return;
   db.execSync("BEGIN IMMEDIATE");
   try {
     if (version === 0) {
@@ -60,14 +60,37 @@ CREATE TABLE supplement_logs(
  CHECK(kind='Whey' OR linked_id IS NULL));
 CREATE INDEX supplement_date ON supplement_logs(local_date,local_time);
 `);
-    db.execSync(`
+    if (version < 3)
+      db.execSync(`
 CREATE TABLE exercises(id TEXT PRIMARY KEY NOT NULL,name TEXT NOT NULL,category TEXT NOT NULL,tags TEXT NOT NULL,description TEXT NOT NULL,url TEXT NOT NULL,metrics TEXT NOT NULL,targets TEXT NOT NULL);
 CREATE TABLE workouts(id TEXT PRIMARY KEY NOT NULL,program_id TEXT NOT NULL REFERENCES programs(id),name TEXT NOT NULL);
 CREATE TABLE workout_items(workout_id TEXT NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,position INTEGER NOT NULL, exercise_id TEXT NOT NULL REFERENCES exercises(id),targets TEXT NOT NULL, PRIMARY KEY(workout_id,position));
 CREATE INDEX exercise_usage ON workout_items(exercise_id);
 CREATE TABLE training_logs(id TEXT PRIMARY KEY NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('Workout','Activity')),template_id TEXT REFERENCES workouts(id) ON DELETE SET NULL,name TEXT NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,timestamp TEXT NOT NULL,zone TEXT NOT NULL,notes TEXT NOT NULL,kcal_override REAL CHECK(kcal_override>=0),kcal REAL CHECK(kcal>=0),entries TEXT NOT NULL);
 CREATE INDEX training_date ON training_logs(local_date,local_time);
-PRAGMA user_version=3; COMMIT`);
+`);
+    db.execSync(`
+ALTER TABLE training_logs ADD COLUMN source_workout_id TEXT;
+UPDATE training_logs SET source_workout_id=template_id;
+CREATE TABLE workout_plans(
+ id TEXT PRIMARY KEY NOT NULL, workout_id TEXT NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+ local_date TEXT NOT NULL, local_time TEXT NOT NULL, lead_minutes INTEGER NOT NULL CHECK(lead_minutes BETWEEN 0 AND 10080),
+ skipped INTEGER NOT NULL DEFAULT 0 CHECK(skipped IN (0,1)),
+ completed_id TEXT UNIQUE REFERENCES training_logs(id) ON DELETE SET NULL
+);
+CREATE INDEX workout_plan_day ON workout_plans(local_date,local_time);
+CREATE TABLE quests(
+ id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, metric TEXT NOT NULL CHECK(metric IN ('workouts','activities','distance_km','duration_min')),
+ filter_kind TEXT NOT NULL CHECK(filter_kind IN ('all','category','tag','workout')), filter_value TEXT NOT NULL,
+ target REAL NOT NULL CHECK(target>0)
+);
+CREATE TABLE reminder_settings(
+ id INTEGER PRIMARY KEY CHECK(id=1), workouts INTEGER NOT NULL DEFAULT 0, weekly INTEGER NOT NULL DEFAULT 0,
+ weekly_time TEXT NOT NULL DEFAULT '19:00', calories INTEGER NOT NULL DEFAULT 0, threshold INTEGER NOT NULL DEFAULT 90
+);
+INSERT INTO reminder_settings(id) VALUES(1);
+CREATE TABLE calorie_alert_days(local_date TEXT PRIMARY KEY NOT NULL);
+PRAGMA user_version=4; COMMIT`);
   } catch (e) {
     db.execSync("ROLLBACK");
     throw e;

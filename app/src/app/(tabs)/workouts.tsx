@@ -62,6 +62,7 @@ export default function Workouts() {
         </Text>
       )}
       <Button title="+ Build Workout" onPress={() => router.push("/workout")} />
+      <Button title="Schedule Workout" onPress={() => router.push("/plan")} />
       <Heading>History</Heading>
       {!logs.length && (
         <Text style={s.sub}>

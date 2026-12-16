@@ -78,6 +78,12 @@ export default function Settings() {
         onPress={() => router.push("/library")}
       />
       <Card
+        icon="bell"
+        title="Reminders"
+        detail="Workout, Weekly Quest and calorie notifications"
+        onPress={() => router.push("/reminder-settings")}
+      />
+      <Card
         icon="download"
         title="Import JSON"
         detail="Preview a local food catalog"

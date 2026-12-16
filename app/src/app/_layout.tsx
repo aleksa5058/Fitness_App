@@ -1,3 +1,4 @@
+import { ReminderLifecycle } from "../reminders";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SQLiteProvider } from "expo-sqlite";
@@ -33,6 +34,7 @@ export default function Root() {
       onInit={async (db) => migrate(db, catalog.foods)}
       onError={() => setFailed(true)}
     >
+      <ReminderLifecycle />
       <StatusBar style="light" />
       <Stack
         screenOptions={{

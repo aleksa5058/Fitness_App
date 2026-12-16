@@ -1,3 +1,4 @@
+import { DayPlans } from "../planning-ui";
 import { StartButtons } from "../training-ui";
 import { Journal, AddButtons } from "../forms";
 import { useState } from "react";
@@ -6,7 +7,6 @@ import {
   Page,
   s,
   Action,
-  Card,
   dayLabel,
   useToday,
   mint,
@@ -96,7 +96,9 @@ export default function Calendar() {
         </Pressable>
       </View>
       <Text style={s.text}>{dayLabel(selected)}</Text>
-      <Card icon="calendar" title="Planned" detail="No scheduled workouts." />
+      <Text style={s.label}>Workout plans</Text>
+      <DayPlans day={localKey(selected)} />
+      <Text style={s.label}>Journal</Text>
       <AddButtons day={localKey(selected)} />
       <StartButtons day={localKey(selected)} />
       <Journal day={localKey(selected)} />

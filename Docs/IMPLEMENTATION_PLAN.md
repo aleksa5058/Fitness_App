@@ -4,7 +4,7 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M4, planning, journal and reminders.** M3 verified on Fitness_API_37. Check a box only
+**Current milestone — M5, statistics and recovery.** M4 verified on Fitness_API_37. Check a box only
 after verification. Record commands, results, device details and remaining limitations
 in the milestone log. Scenario numbers refer to section 9 of the specification.
 
@@ -116,12 +116,12 @@ file sharing outside database transactions and handle failures separately.
 
 ## M4 — Planning, journal and reminders
 
-- [ ] Add schedules, rescheduling, skipping, journal edits and Monday–Sunday
+- [x] Add schedules, rescheduling, skipping, journal edits and Monday–Sunday
   Weekly Quests. Count qualifying completed sessions once. Recompute after edits.
-- [ ] Add optional local reminders, permission handling, 60-minute default lead,
+- [x] Add optional local reminders, permission handling, 60-minute default lead,
   cancellation on plan changes, weekly reminder and current-day calorie crossing
   alert (90% default, opt-in, at most once per local day).
-- [ ] Verify four plans yield 0/4, two completions yield 2/4 and deleting one
+- [x] Verify four plans yield 0/4, two completions yield 2/4 and deleting one
   yields 1/4. Test week boundaries, denied permissions, stale alerts, backdating
   and journal separation of plans and actuals (5, 8, 9, 13).
 
@@ -169,6 +169,7 @@ Keep main buildable once the scaffold lands.
 | 2026-12-16 | M1 verified | Bundled x86_64 build, offline launch, tabs, calendar, settings restart, 26 foods, SQLite rollback, date tests, lint and TypeScript passed | M2 food logs, supplements and imports |
 | 2026-12-16 | M2 verified | API 37 upgrade, food save, restart, delete, custom food, linked whey and file import passed. Automated tests cover date edits, snapshots, malformed data and rollback. | M3 exercises and sessions |
 | 2026-12-16 | M3 verified | API 37 restart retained 12 reps at 8, 8 and 10 kg (312 kg volume) after template edit. Walk retained 5 km without kcal. Override, deletion and quick-add passed. 11 checks passed. | M4 planning and Weekly Quests. Recheck charts in M5. |
+| 2026-12-16 | M4 verified | API 37 upgrade, Quest progress, plan reschedule/skip/complete and alarm cancellation, denied permissions, Sunday reminder and once-daily calorie alerts verified. 14 checks passed. | M5 statistics and recovery |
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 

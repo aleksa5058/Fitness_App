@@ -41,3 +41,7 @@ export function scale(
     throw Error("Invalid amount or unit");
   return (value * quantity) / basis;
 }
+export function weekRange(date: Date) {
+  const start = monday(date);
+  return { start: localKey(start), end: localKey(shift(start, 7)) };
+}

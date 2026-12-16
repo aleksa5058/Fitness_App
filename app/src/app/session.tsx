@@ -1,3 +1,5 @@
+import { completePlan } from "../planning";
+import { refreshReminders } from "../reminders";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -110,6 +112,8 @@ export default function Session() {
     kind?: string;
     day?: string;
     template?: string;
+    plan?: string;
+    time?: string;
   }>();
   useRefresh();
   const [old] = useState(() =>
@@ -135,7 +139,7 @@ export default function Session() {
   const [day, setDay] = useState(
     old?.local_date ?? p.day ?? localKey(new Date()),
   );
-  const [time, setTime] = useState(old?.local_time ?? timeNow());
+  const [time, setTime] = useState(old?.local_time ?? p.time ?? timeNow());
   const [notes, setNotes] = useState(old?.notes ?? "");
   const [override, setOverride] = useState(String(old?.kcal_override ?? ""));
   function start(t: Template) {
@@ -187,21 +191,25 @@ export default function Session() {
     .filter(Number.isFinite);
   const showOverride = workout;
   function submit() {
-    storeTraining(
-      db,
-      {
-        id,
-        name,
-        kind,
-        template_id: template,
-        notes,
-        kcal_override: showOverride
-          ? (amount(override, "estimated_kcal") ?? null)
-          : null,
-        ...stamp(day, time, old),
-      },
-      rows,
-    );
+    const persist = () =>
+      storeTraining(
+        db,
+        {
+          id,
+          name,
+          kind,
+          template_id: template,
+          notes,
+          kcal_override: showOverride
+            ? (amount(override, "estimated_kcal") ?? null)
+            : null,
+          ...stamp(day, time, old),
+        },
+        rows,
+      );
+    if (p.plan && !old) completePlan(db, p.plan, id, template, persist);
+    else persist();
+    refreshReminders(db);
   }
   return (
     <Page
@@ -264,10 +272,10 @@ export default function Session() {
           title="Delete record"
           danger
           onPress={() =>
-            remove(
-              () => db.runSync("DELETE FROM training_logs WHERE id=?", old.id),
-              "Remove this completed record and all its sets? Templates will stay unchanged.",
-            )
+            remove(() => {
+              db.runSync("DELETE FROM training_logs WHERE id=?", old.id);
+              refreshReminders(db);
+            }, "Remove this completed record and all its sets? Templates will stay unchanged.")
           }
         />
       )}

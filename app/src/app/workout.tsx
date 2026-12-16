@@ -1,3 +1,4 @@
+import { refreshReminders } from "../reminders";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -92,7 +93,12 @@ export default function Builder() {
       <Button
         primary
         title="Save Workout"
-        onPress={() => save(() => storeTemplate(db, plan))}
+        onPress={() =>
+          save(() => {
+            storeTemplate(db, plan);
+            refreshReminders(db);
+          })
+        }
       />
       <Heading>Add to this Workout</Heading>
       <Button title="+ New exercise" onPress={() => router.push("/exercise")} />
@@ -115,10 +121,10 @@ export default function Builder() {
           danger
           title="Delete Workout"
           onPress={() =>
-            remove(
-              () => db.runSync("DELETE FROM workouts WHERE id=?", id),
-              "Delete the template? Completed sessions will stay in history.",
-            )
+            remove(() => {
+              db.runSync("DELETE FROM workouts WHERE id=?", id);
+              refreshReminders(db);
+            }, "Delete the template and its plans? Completed sessions will stay in history.")
           }
         />
       )}

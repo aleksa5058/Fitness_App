@@ -1,6 +1,7 @@
-import { activityTotals } from "../../training";
+import { questProgress, type Quest } from "../../planning";
+import { activityTotals, history } from "../../training";
 import { totals, fmt } from "../../food";
-import { localKey } from "../../domain";
+import { localKey, weekRange } from "../../domain";
 import { Journal } from "../../forms";
 import { useFocusEffect, router } from "expo-router";
 import { useCallback, useState } from "react";
@@ -21,6 +22,11 @@ export default function Today() {
     day = localKey(date),
     summary = totals(db, day);
   const burn = activityTotals(db, day);
+  const quests = db.getAllSync<Quest>("SELECT * FROM quests");
+  const records = quests.length ? history(db, { week: weekRange(date) }) : [];
+  const achieved = quests.filter(
+    (quest) => questProgress(quest, records) >= quest.target,
+  ).length;
   const data = [
     ["Consumed", "sun", "kcal", targets.calories],
     ["Activity burn", "activity", "kcal", null],
@@ -48,14 +54,18 @@ export default function Today() {
                   ? fmt(summary.protein)
                   : icon === "activity" && burn.kcal !== null
                     ? fmt(burn.kcal)
-                    : "—"}{" "}
+                    : icon === "award" && quests.length
+                      ? achieved + " / " + quests.length
+                      : "—"}{" "}
               <Text style={s.sub}>{unit}</Text>
             </Text>
             <Text style={s.sub}>
               {target
                 ? "of " + target + " target"
                 : !unit
-                  ? "No active quests"
+                  ? quests.length
+                    ? "Quests reached this week"
+                    : "No active quests"
                   : icon === "activity"
                     ? burn.known
                       ? burn.known < burn.n

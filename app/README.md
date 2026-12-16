@@ -46,7 +46,26 @@ for walking and keep Estimated kcal enabled to enter a manual estimate.
   Removing a Workout leaves completed records intact. Remove exercises from
   reusable Workouts before deleting their definitions.
 
-Planning, charts and Quests are still pending. See the
+## Planning, Weekly Quests and reminders
+
+Use **Calendar → Schedule Workout** to choose a template, date, time and
+reminder lead. Plans sit above the journal. Tap a plan to reschedule, skip,
+delete or log its completed session. Deleting the linked session reopens
+the plan. Deleting a template removes its plans and retains its training history.
+
+In **Quests**, set a Workout count, standalone activity count, distance or
+duration target. Filter by exercise category, tag or Workout as applicable.
+A Workout counts once even when multiple performed exercises match.
+Distance and duration sum the matching performed metrics. Weeks run Monday
+through Sunday in device-local time. Progress is recalculated from saved history.
+
+**Settings → Reminders** enables each notification separately. Android may
+delay delivery. A plan needs a reminder time that is still in the future.
+The Sunday review defaults to 19:00. The calorie check-in defaults to 90%
+of the daily reference, uses today's food saves and alerts once per local day.
+Schema 4 adds plans, Quest rules, reminder preferences and daily alert history.
+
+Charts and recovery are scheduled for M5. See the
 [implementation plan](../Docs/IMPLEMENTATION_PLAN.md).
 
 ## Local emulator build
@@ -66,7 +85,7 @@ script shortens C++ paths for Ninja. It applies only to this invocation.
     npx.cmd expo lint
     npx.cmd expo install --check
     npx.cmd expo-doctor
-    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs
+    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs tests/planning.mjs
     node tests/android-sqlite.mjs
     npx.cmd expo prebuild --platform android --no-install
     $env:NODE_ENV = 'production'

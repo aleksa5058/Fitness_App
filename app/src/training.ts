@@ -41,6 +41,7 @@ export type Training = Stamp & {
   name: string;
   kind: "Workout" | "Activity";
   template_id: string | null;
+  source_workout_id: string | null;
   notes: string;
   kcal_override: number | null;
   kcal: number | null;
@@ -246,7 +247,7 @@ export function volume(sets: Numbers[]) {
 }
 export function storeTraining(
   db: DB,
-  header: Omit<Training, "entries" | "kcal">,
+  header: Omit<Training, "entries" | "kcal" | "source_workout_id">,
   drafts: Draft[],
 ) {
   const entries = drafts.map(actual);
@@ -256,7 +257,7 @@ export function storeTraining(
     throw Error("Choose one activity.");
   const kcal = expenditure(entries, header.kcal_override);
   db.runSync(
-    `INSERT INTO training_logs VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET local_date=excluded.local_date,local_time=excluded.local_time,timestamp=excluded.timestamp,zone=excluded.zone,notes=excluded.notes,kcal_override=excluded.kcal_override,kcal=excluded.kcal,entries=excluded.entries`,
+    `INSERT INTO training_logs(id,kind,template_id,name,local_date,local_time,timestamp,zone,notes,kcal_override,kcal,entries,source_workout_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET local_date=excluded.local_date,local_time=excluded.local_time,timestamp=excluded.timestamp,zone=excluded.zone,notes=excluded.notes,kcal_override=excluded.kcal_override,kcal=excluded.kcal,entries=excluded.entries`,
     header.id,
     header.kind,
     header.template_id,
@@ -269,21 +270,29 @@ export function storeTraining(
     header.kcal_override,
     kcal,
     JSON.stringify(entries),
+    header.template_id,
   );
 }
 export function history(
   db: DB,
-  filter: { day?: string; id?: string; limit?: number } = {},
+  filter: {
+    day?: string;
+    id?: string;
+    limit?: number;
+    week?: { start: string; end: string };
+  } = {},
 ): Training[] {
   const clause = filter.id
     ? " WHERE id=?"
     : filter.day
       ? " WHERE local_date=?"
-      : "";
+      : filter.week
+        ? " WHERE local_date>=? AND local_date<?"
+        : "";
   return db
     .getAllSync<
       Omit<Training, "entries"> & { entries: string }
-    >("SELECT * FROM training_logs" + clause + " ORDER BY local_date DESC,local_time DESC,rowid DESC LIMIT ?", ...(clause ? [filter.id ?? filter.day!] : []), filter.limit ?? -1)
+    >("SELECT * FROM training_logs" + clause + " ORDER BY local_date DESC,local_time DESC,rowid DESC LIMIT ?", ...(filter.id ? [filter.id] : filter.day ? [filter.day] : filter.week ? [filter.week.start, filter.week.end] : []), filter.limit ?? -1)
     .map((row) => ({ ...row, entries: JSON.parse(row.entries) }));
 }
 export function activityTotals(db: DB, day: string) {

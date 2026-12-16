@@ -1,3 +1,4 @@
+import { calorieHeadsUp } from "../reminders";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -6,6 +7,7 @@ import { randomUUID } from "expo-crypto";
 import { Page, s } from "../ui";
 import { localKey, numberValue } from "../domain";
 import {
+  totals,
   type Food,
   type Log,
   type Values,
@@ -125,6 +127,7 @@ export default function FoodForm() {
         !!food,
       );
     } else {
+      const before = totals(db, day).kcal;
       putLog(db, {
         id: old?.id ?? entryId,
         food_id: library && food ? food.id : null,
@@ -137,6 +140,7 @@ export default function FoodForm() {
         ...nutrition,
         ...stamp(day, time, old),
       });
+      calorieHeadsUp(db, day, before);
     }
   }
   function preview() {

@@ -32,7 +32,8 @@
     "plugins": [
       "expo-sqlite",
       "expo-router",
-      "expo-font"
+      "expo-font",
+      "expo-notifications"
     ],
     "scheme": "fitnesstracker"
   }
