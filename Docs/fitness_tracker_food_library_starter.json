@@ -1,0 +1,32 @@
+{
+  "kind": "fitness_tracker_food_library",
+  "schemaVersion": 1,
+  "foods": [
+    {"id":"generic-chicken-breast-cooked","name":"Chicken breast, cooked, skinless","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":165,"protein_g":31,"carbs_g":0,"fat_g":3.6},"source":"generic_estimate"},
+    {"id":"generic-turkey-breast-cooked","name":"Turkey breast, cooked","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":135,"protein_g":29,"carbs_g":0,"fat_g":1.6},"source":"generic_estimate"},
+    {"id":"generic-egg-whole","name":"Chicken egg, whole","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":143,"protein_g":12.6,"carbs_g":0.7,"fat_g":9.5},"source":"generic_estimate"},
+    {"id":"generic-white-rice-cooked","name":"White rice, cooked","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":130,"protein_g":2.7,"carbs_g":28.2,"fat_g":0.3},"source":"generic_estimate"},
+    {"id":"generic-oats-dry","name":"Oats, dry","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":389,"protein_g":16.9,"carbs_g":66.3,"fat_g":6.9},"source":"generic_estimate"},
+    {"id":"generic-potato-boiled","name":"Potato, boiled","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":87,"protein_g":1.9,"carbs_g":20.1,"fat_g":0.1},"source":"generic_estimate"},
+    {"id":"generic-white-bread","name":"White bread","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":265,"protein_g":9,"carbs_g":49,"fat_g":3.2},"source":"generic_estimate"},
+    {"id":"generic-wheat-tortilla","name":"Wheat tortilla wrap","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":312,"protein_g":8.3,"carbs_g":52,"fat_g":8.3},"source":"generic_estimate"},
+    {"id":"generic-greek-yogurt-plain","name":"Greek-style yogurt, plain (varies by fat content)","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":97,"protein_g":9,"carbs_g":3.8,"fat_g":5},"source":"generic_estimate"},
+    {"id":"generic-cottage-cheese-low-fat","name":"Cottage cheese, low-fat","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":72,"protein_g":12.4,"carbs_g":2.7,"fat_g":1},"source":"generic_estimate"},
+    {"id":"generic-feta","name":"Feta cheese","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":264,"protein_g":14.2,"carbs_g":4.1,"fat_g":21.3},"source":"generic_estimate"},
+    {"id":"generic-mushrooms-raw","name":"Mushrooms, raw","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":22,"protein_g":3.1,"carbs_g":3.3,"fat_g":0.3},"source":"generic_estimate"},
+    {"id":"generic-peas-cooked","name":"Green peas, cooked","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":84,"protein_g":5.4,"carbs_g":15.6,"fat_g":0.2},"source":"generic_estimate"},
+    {"id":"generic-corn-cooked","name":"Sweet corn, cooked","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":96,"protein_g":3.4,"carbs_g":21,"fat_g":1.5},"source":"generic_estimate"},
+    {"id":"generic-bell-pepper-raw","name":"Bell pepper, raw","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":31,"protein_g":1,"carbs_g":6,"fat_g":0.3},"source":"generic_estimate"},
+    {"id":"generic-onion-raw","name":"Onion, raw","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":40,"protein_g":1.1,"carbs_g":9.3,"fat_g":0.1},"source":"generic_estimate"},
+    {"id":"generic-tomato-raw","name":"Tomato, raw","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":18,"protein_g":0.9,"carbs_g":3.9,"fat_g":0.2},"source":"generic_estimate"},
+    {"id":"generic-cucumber-raw","name":"Cucumber, raw","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":15,"protein_g":0.7,"carbs_g":3.6,"fat_g":0.1},"source":"generic_estimate"},
+    {"id":"generic-banana-raw","name":"Banana","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":89,"protein_g":1.1,"carbs_g":22.8,"fat_g":0.3},"source":"generic_estimate"},
+    {"id":"generic-apple-raw","name":"Apple","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":52,"protein_g":0.3,"carbs_g":13.8,"fat_g":0.2},"source":"generic_estimate"},
+    {"id":"generic-almonds","name":"Almonds","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":579,"protein_g":21.2,"carbs_g":21.6,"fat_g":49.9},"source":"generic_estimate"},
+    {"id":"generic-walnuts","name":"Walnuts","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":654,"protein_g":15.2,"carbs_g":13.7,"fat_g":65.2},"source":"generic_estimate"},
+    {"id":"generic-peanuts","name":"Peanuts","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":567,"protein_g":25.8,"carbs_g":16.1,"fat_g":49.2},"source":"generic_estimate"},
+    {"id":"generic-sunflower-oil","name":"Sunflower oil","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":884,"protein_g":0,"carbs_g":0,"fat_g":100},"source":"generic_estimate"},
+    {"id":"generic-milk-whole","name":"Milk, whole","basis":{"quantity":100,"unit":"ml"},"nutrition":{"kcal":61,"protein_g":3.2,"carbs_g":4.8,"fat_g":3.3},"source":"generic_estimate"},
+    {"id":"generic-whey-powder","name":"Whey protein powder, generic (check package)","basis":{"quantity":100,"unit":"g"},"nutrition":{"kcal":400,"protein_g":75,"carbs_g":10,"fat_g":6},"source":"generic_estimate"}
+  ]
+}
