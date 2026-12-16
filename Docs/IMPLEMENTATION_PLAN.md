@@ -4,7 +4,7 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M0, Windows toolchain.** No app build yet. Check a box only
+**Current milestone — M1, foundation.** M0 emulator smoke test passed. Check a box only
 after verification. Record commands, results, device details and remaining limitations
 in the milestone log. Scenario numbers refer to section 9 of the specification.
 
@@ -14,22 +14,22 @@ in the milestone log. Scenario numbers refer to section 9 of the specification.
 - [x] Inspect Windows on 2026-12-16. Git 2.50.0 works. Node, npm, Java, javac,
   adb and emulator were absent from PATH. No standard SDK installation was found.
   The .NET Android manifest alone provides no working Android toolchain.
-- [ ] Install [Node.js 24 LTS with npm](https://nodejs.org/en/download) and
+- [x] Install [Node.js 24 LTS with npm](https://nodejs.org/en/download) and
   [OpenJDK 17](https://learn.microsoft.com/en-us/java/openjdk/download).
   Set JAVA_HOME to the JDK directory and add its bin directory to PATH.
-- [ ] Install [Android Studio](https://developer.android.com/studio). In SDK Manager
+- [x] Install [Android Studio](https://developer.android.com/studio). In SDK Manager
   select Android SDK Platform 37, Platform-Tools (adb), Command-line Tools and
   Build-Tools. Accept SDK licenses. Match Build-Tools, NDK and CMake revisions
   to the generated project where required. Set ANDROID_HOME to the SDK location
   (normally %LOCALAPPDATA%\Android\Sdk) and add its platform-tools to PATH.
-- [ ] Reopen PowerShell. Check node -v, npm.cmd -v, java -version, javac -version
-  and adb version. Enable USB debugging on the A35, authorize this PC and check
-  adb devices -l. Install a Samsung USB driver if Windows needs one. An emulator
-  and system image are optional when the phone is available.
-- [ ] Scaffold a minimal TypeScript app under app/ using the stable Expo template.
+- [x] Verify the development shell. Check node -v, npm.cmd -v, java -version, javac -version
+  and adb version. Use Fitness_API_37 for development and check
+  adb devices -l. Reserve the A35 for standalone APK testing. An emulator
+  with Android 17 x86_64 is installed.
+- [x] Scaffold a minimal TypeScript app under app/ using the stable Expo template.
   Verify package versions against the matrix below before adding features.
   Run npx.cmd expo install --check, npx.cmd expo-doctor and
-  npx.cmd expo run:android --device from app/. Verify the first launch.
+  the local Gradle wrapper, then install with adb and verify the first launch.
   Use the generated Gradle wrapper. No global Gradle or Expo CLI required.
 
 ### Version decisions
@@ -165,6 +165,9 @@ Keep main buildable once the scaffold lands.
 | Date | Milestone | Evidence | Next step |
 | --- | --- | --- | --- |
 | 2026-12-16 | M0 started | Initial docs pushed, Windows tools inspected | Install and verify toolchain |
+| 2026-12-16 | M0 build verified | Gradle debug build, API 37 cold launch and SQLite integrity check passed with local network access denied | M1 migrations, seed and navigation |
+
+Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 
 Keep previous-set copy-forward, recent/frequent shortcuts and reusable meals
 for v1.1. Other deferred work stays in specification section 12.
