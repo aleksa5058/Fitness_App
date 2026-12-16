@@ -52,7 +52,7 @@ export function stamp(day: string, time: string, old?: Stamp | null): Stamp {
     dt.getDate() !== Number(day.slice(-2)) ||
     dt.toTimeString().slice(0, 5) !== time
   )
-    throw Error("Use a valid local date (YYYY-MM-DD) and time (HH:MM).");
+    throw Error("Use a valid date (DD-MM-YYYY) and time (HH:MM).");
   return {
     local_date: day,
     local_time: time,

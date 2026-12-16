@@ -1,6 +1,6 @@
 import { completePlan } from "../planning";
 import { refreshReminders } from "../reminders";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { randomUUID } from "expo-crypto";
@@ -9,7 +9,7 @@ import { Page, Card, Action, s } from "../ui";
 import { Button, Input, When, save, remove, useRefresh } from "../forms";
 import { Heading, Fields } from "../training-ui";
 import { stamp, timeNow, fmt } from "../food";
-import { localKey } from "../domain";
+import { displayDate, localKey, parseDisplayDate } from "../domain";
 import {
   templates,
   history,
@@ -20,6 +20,12 @@ import {
   singleFields,
   amount,
   storeTraining,
+  walking,
+  previousWorkout,
+  matchingPreviousSets,
+  duplicateSet,
+  hasSetValues,
+  type Entry,
   type Draft,
   type Template,
 } from "../training";
@@ -71,6 +77,15 @@ function Performed({
                       }
                     />
                   </View>
+                  {hasSetValues(values) && (
+                    <Action
+                      icon="copy"
+                      label={"Duplicate set " + (i + 1)}
+                      onPress={() =>
+                        update({ ...row, sets: duplicateSet(row.sets, i) })
+                      }
+                    />
+                  )}
                   {row.sets.length > 1 && (
                     <Action
                       icon="minus"
@@ -114,6 +129,7 @@ export default function Session() {
     template?: string;
     plan?: string;
     time?: string;
+    exercise?: string;
   }>();
   useRefresh();
   const [old] = useState(() =>
@@ -122,13 +138,20 @@ export default function Session() {
   const [id] = useState(() => old?.id ?? randomUUID());
   const kind = old?.kind ?? (p.kind === "Activity" ? "Activity" : "Workout");
   const workout = kind === "Workout";
-  const [initial] = useState(() =>
-    !old && p.template
-      ? templates(db).find((t) => t.id === p.template)
-      : undefined,
-  );
+  const [initial] = useState(() => {
+    if (old) return undefined;
+    if (workout && p.template)
+      return templates(db).find((template) => template.id === p.template);
+    if (!workout && p.exercise) {
+      const activity =
+        exercises(db).find((exercise) => exercise.id === p.exercise) ??
+        (p.exercise === walking.id ? walking : undefined);
+      if (activity)
+        return { id: activity.id, name: activity.name, items: [activity] };
+    }
+  });
   const [template, setTemplate] = useState<string | null>(
-    old?.template_id ?? initial?.id ?? null,
+    old?.template_id ?? (workout ? (initial?.id ?? null) : null),
   );
   const [name, setName] = useState(() => old?.name ?? initial?.name ?? "");
   const [rows, setRows] = useState<Draft[]>(() =>
@@ -137,11 +160,35 @@ export default function Session() {
       : (initial?.items.map((e) => draft(e)) ?? []),
   );
   const [day, setDay] = useState(
-    old?.local_date ?? p.day ?? localKey(new Date()),
+    displayDate(old?.local_date ?? p.day ?? localKey(new Date())),
   );
   const [time, setTime] = useState(old?.local_time ?? p.time ?? timeNow());
   const [notes, setNotes] = useState(old?.notes ?? "");
   const [override, setOverride] = useState(String(old?.kcal_override ?? ""));
+  const isoDay = parseDisplayDate(day);
+  const previous = useMemo(() => {
+    if (
+      !workout ||
+      old ||
+      !template ||
+      !isoDay ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    )
+      return null;
+    return previousWorkout(db, template, isoDay, time);
+  }, [db, workout, old, template, isoDay, time]);
+  const previousSets = previous
+    ? matchingPreviousSets(
+        rows.map((row) => row.exercise),
+        JSON.parse(previous.entries) as Entry[],
+      )
+    : [];
+  const canCopy = rows.some(
+    (row, index) =>
+      !row.skipped &&
+      !row.sets.some(hasSetValues) &&
+      previousSets[index]?.length,
+  );
   function start(t: Template) {
     setName(t.name);
     setTemplate(workout ? t.id : null);
@@ -149,9 +196,14 @@ export default function Session() {
   }
   if (!rows.length) {
     const library = exercises(db);
+    const activities = library.some(
+      (activity) => activity.name.trim().toLowerCase() === "walking",
+    )
+      ? library
+      : [walking, ...library];
     const choices = workout
       ? templates(db, library)
-      : library.map((e) => ({ name: e.name, id: e.id, items: [e] }));
+      : activities.map((e) => ({ name: e.name, id: e.id, items: [e] }));
 
     return (
       <Page
@@ -164,8 +216,10 @@ export default function Session() {
         back
       >
         <Button
-          title={workout ? "+ Build Workout" : "+ New exercise"}
-          onPress={() => router.push(workout ? "/workout" : "/exercise")}
+          title={workout ? "+ Build Workout" : "+ New activity"}
+          onPress={() =>
+            router.push(workout ? "/workout" : "/exercise?preset=Cardio")
+          }
         />
         {choices.map((t) => (
           <Card
@@ -175,7 +229,9 @@ export default function Session() {
             detail={
               workout
                 ? t.items.map((e) => e.name).join(" · ")
-                : t.items[0].category
+                : t.id === walking.id
+                  ? "Log distance, time or estimated calories"
+                  : t.items[0].category
             }
             onPress={() => start(t)}
           />
@@ -203,7 +259,7 @@ export default function Session() {
           kcal_override: showOverride
             ? (amount(override, "estimated_kcal") ?? null)
             : null,
-          ...stamp(day, time, old),
+          ...stamp(parseDisplayDate(day) ?? "", time, old),
         },
         rows,
       );
@@ -224,6 +280,28 @@ export default function Session() {
       }
     >
       <When {...{ day, time, setDay, setTime }} />
+      {canCopy && previous && (
+        <View style={s.card}>
+          <Button
+            title="Copy sets from last Workout"
+            onPress={() =>
+              setRows((current) =>
+                current.map((row, index) =>
+                  row.skipped ||
+                  row.sets.some(hasSetValues) ||
+                  !previousSets[index]?.length
+                    ? row
+                    : { ...row, sets: previousSets[index] },
+                ),
+              )
+            }
+          />
+          <Text style={s.sub}>
+            {displayDate(previous.local_date)} · Fills exercises with no sets
+            entered yet
+          </Text>
+        </View>
+      )}
       {rows.map((row, i) => (
         <Performed
           key={i}

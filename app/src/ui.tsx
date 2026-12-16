@@ -1,3 +1,4 @@
+import { displayDate, localKey } from "./domain";
 import {
   useEffect,
   useState,
@@ -73,12 +74,10 @@ export function useToday() {
   }, []);
   return date;
 }
-export const dayLabel = (d: Date) =>
-  d.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+export const dayLabel = (date: Date) =>
+  date.toLocaleDateString("en-GB", { weekday: "long" }) +
+  ", " +
+  displayDate(localKey(date));
 export type Glyph = ComponentProps<typeof Icon>["name"];
 export function Action({
   icon,

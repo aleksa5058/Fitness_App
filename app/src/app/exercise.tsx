@@ -17,17 +17,21 @@ import {
 } from "../training";
 export default function Editor() {
   const db = useSQLiteContext();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, preset } = useLocalSearchParams<{
+    id?: string;
+    preset?: string;
+  }>();
+  const category = preset === "Cardio" ? "Cardio" : "Strength";
   const [e, set] = useState<Exercise>(
     () =>
       exercises(db).find((x) => x.id === id) ?? {
         id: randomUUID(),
         name: "",
-        category: "Strength",
+        category,
         tags: "",
         description: "",
         url: "",
-        metrics: presets.Strength,
+        metrics: presets[category],
         targets: {},
       },
   );

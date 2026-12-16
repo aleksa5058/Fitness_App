@@ -45,3 +45,20 @@ export function weekRange(date: Date) {
   const start = monday(date);
   return { start: localKey(start), end: localKey(shift(start, 7)) };
 }
+
+export function displayDate(isoDay: string) {
+  const [year, month, day] = isoDay.split("-");
+  return [day, month, year].join("-");
+}
+
+export function parseDisplayDate(value: string) {
+  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value.trim());
+  if (!match) return null;
+  const [, day, month, year] = match;
+  const isoDay = [year, month, day].join("-");
+  const date = new Date(isoDay + "T12:00:00Z");
+  return Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === isoDay
+    ? isoDay
+    : null;
+}

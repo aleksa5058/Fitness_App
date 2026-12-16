@@ -14,7 +14,7 @@ import {
   bg,
   muted,
 } from "../ui";
-import { localKey, monday, shift } from "../domain";
+import { displayDate, localKey, monday, shift } from "../domain";
 export default function Calendar() {
   const today = useToday();
   const [selected, set] = useState(today);
@@ -59,7 +59,7 @@ export default function Calendar() {
               <Pressable
                 key={key}
                 accessibilityRole="button"
-                accessibilityLabel={key}
+                accessibilityLabel={displayDate(key)}
                 accessibilityState={{ selected: active }}
                 onPress={() => set(d)}
                 style={{

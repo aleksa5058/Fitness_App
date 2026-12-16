@@ -74,6 +74,12 @@ export const questMetrics = {
   duration_min: ["Duration", "min"],
 } as const;
 
+export type WorkoutRequirement = {
+  workout_id: string;
+  workout_name: string;
+  required: number;
+};
+
 export type Quest = {
   id: string;
   name: string;
@@ -81,13 +87,64 @@ export type Quest = {
   filter_kind: "all" | "category" | "tag" | "workout";
   filter_value: string;
   target: number;
+  requirements?: WorkoutRequirement[];
 };
 
+export function quests(db: DB, id?: string) {
+  const rows = db.getAllSync<Quest>(
+    "SELECT * FROM quests" +
+      (id ? " WHERE id=?" : "") +
+      " ORDER BY name COLLATE NOCASE",
+    ...(id ? [id] : []),
+  );
+  const requirements = db.getAllSync<WorkoutRequirement & { quest_id: string }>(
+    `SELECT r.quest_id,r.workout_id,COALESCE(w.name,r.workout_name) workout_name,r.required
+     FROM quest_workout_requirements r LEFT JOIN workouts w ON w.id=r.workout_id
+     ` +
+      (id ? "WHERE r.quest_id=? " : "") +
+      "ORDER BY workout_name COLLATE NOCASE",
+    ...(id ? [id] : []),
+  );
+  const grouped = new Map<string, WorkoutRequirement[]>();
+  for (const { quest_id, ...requirement } of requirements) {
+    const group = grouped.get(quest_id) ?? [];
+    group.push(requirement);
+    grouped.set(quest_id, group);
+  }
+  return rows.map((quest) => ({
+    ...quest,
+    requirements: grouped.get(quest.id) ?? [],
+  }));
+}
+
 export function saveQuest(db: DB, quest: Quest) {
-  const { id, name, metric, filter_kind, target } = quest;
-  const value = filter_kind === "all" ? "" : quest.filter_value.trim();
+  const { id, name, metric, filter_kind } = quest;
+  const specific = metric === "workouts" && filter_kind === "workout";
+  const requirements = specific ? (quest.requirements ?? []) : [];
+  // Existing callers can still supply a single Workout filter and count.
+  const value =
+    filter_kind === "all"
+      ? ""
+      : (requirements[0]?.workout_id ?? quest.filter_value.trim());
+  const target = requirements.length
+    ? requirements.reduce((total, item) => total + item.required, 0)
+    : quest.target;
+  const ids = new Set(requirements.map((item) => item.workout_id));
+  if (
+    ids.size !== requirements.length ||
+    requirements.some(
+      (item) =>
+        !item.workout_id ||
+        !item.workout_name ||
+        !Number.isSafeInteger(item.required) ||
+        item.required < 1,
+    )
+  )
+    throw Error(
+      "Choose distinct Workouts and enter a positive whole count for each.",
+    );
   if (!name.trim() || (filter_kind !== "all" && !value))
-    throw Error("Enter a name and a filter value.");
+    throw Error("Enter a name and select what counts toward this Quest.");
   if (
     !Number.isFinite(target) ||
     target <= 0 ||
@@ -97,19 +154,60 @@ export function saveQuest(db: DB, quest: Quest) {
   ) {
     throw Error("Use a positive target and a whole number for counts.");
   }
-  db.runSync(
-    `INSERT INTO quests VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,
-     metric=excluded.metric,filter_kind=excluded.filter_kind,filter_value=excluded.filter_value,target=excluded.target`,
-    id,
-    name.trim(),
-    metric,
-    filter_kind,
-    value,
-    target,
-  );
+  db.withTransactionSync(() => {
+    db.runSync(
+      `INSERT INTO quests VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,
+       metric=excluded.metric,filter_kind=excluded.filter_kind,filter_value=excluded.filter_value,target=excluded.target`,
+      id,
+      name.trim(),
+      metric,
+      filter_kind,
+      value,
+      target,
+    );
+    db.runSync("DELETE FROM quest_workout_requirements WHERE quest_id=?", id);
+    for (const item of requirements) {
+      db.runSync(
+        "INSERT INTO quest_workout_requirements VALUES(?,?,?,?)",
+        id,
+        item.workout_id,
+        item.workout_name,
+        item.required,
+      );
+    }
+  });
+}
+
+export function requiredWorkoutProgress(
+  requirements: WorkoutRequirement[],
+  logs: Training[],
+) {
+  const completed = new Map<string, Set<string>>();
+  for (const log of logs) {
+    const id = log.source_workout_id ?? log.template_id;
+    if (
+      !id ||
+      log.kind !== "Workout" ||
+      !log.entries.some((entry) => !entry.skipped)
+    )
+      continue;
+    const sessions = completed.get(id) ?? new Set<string>();
+    sessions.add(log.id);
+    completed.set(id, sessions);
+  }
+  return requirements.map((requirement) => ({
+    ...requirement,
+    completed: completed.get(requirement.workout_id)?.size ?? 0,
+  }));
 }
 
 export function questProgress(quest: Quest, logs: Training[]) {
+  if (quest.requirements?.length) {
+    return requiredWorkoutProgress(quest.requirements, logs).reduce(
+      (sum, item) => sum + Math.min(item.completed, item.required),
+      0,
+    );
+  }
   const value = quest.filter_value.toLowerCase();
   const counted = new Set<string>();
   let progress = 0;

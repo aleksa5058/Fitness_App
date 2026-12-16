@@ -301,3 +301,66 @@ export function activityTotals(db: DB, day: string) {
     day,
   )!;
 }
+
+export const walking: Exercise = {
+  id: "builtin-walking",
+  name: "Walking",
+  category: "Cardio",
+  tags: "Walking",
+  description: "",
+  url: "",
+  metrics: ["distance_km", "duration_min", "estimated_kcal"],
+  targets: {},
+};
+
+export function previousWorkout(
+  db: DB,
+  templateId: string,
+  day: string,
+  time: string,
+) {
+  return db.getFirstSync<{ entries: string; local_date: string }>(
+    `SELECT entries, local_date FROM training_logs
+     WHERE kind='Workout' AND source_workout_id=? AND (local_date,local_time)<= (?,?)
+     ORDER BY local_date DESC,local_time DESC,rowid DESC LIMIT 1`,
+    templateId,
+    day,
+    time,
+  );
+}
+
+export function matchingPreviousSets(exercises: Exercise[], entries: Entry[]) {
+  const byExercise = new Map<string, Entry[]>();
+  for (const entry of entries) {
+    const group = byExercise.get(entry.exercise.id) ?? [];
+    group.push(entry);
+    byExercise.set(entry.exercise.id, group);
+  }
+  return exercises.map((exercise) => {
+    const source = byExercise.get(exercise.id)?.shift();
+    if (!source || source.skipped) return [];
+    const fields = perSet(exercise);
+    return source.sets
+      .map((row) =>
+        Object.fromEntries(
+          fields.flatMap((key) =>
+            row[key] === undefined ? [] : [[key, String(row[key])]],
+          ),
+        ),
+      )
+      .filter((row) => Object.keys(row).length);
+  });
+}
+
+export function hasSetValues(row: Inputs) {
+  return Object.values(row).some((value) => value?.trim());
+}
+
+export function duplicateSet(sets: Inputs[], index: number): Inputs[] {
+  if (!sets[index] || !hasSetValues(sets[index])) return sets;
+  return [
+    ...sets.slice(0, index + 1),
+    { ...sets[index] },
+    ...sets.slice(index + 1),
+  ];
+}

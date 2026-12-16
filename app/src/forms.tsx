@@ -1,3 +1,4 @@
+import { displayDate } from "./domain";
 import {
   history,
   labels,
@@ -208,7 +209,7 @@ export function When({
 }) {
   return (
     <View style={s.row}>
-      <Input label="Date · YYYY-MM-DD" value={day} set={setDay} limit={10} />
+      <Input label="Date · DD-MM-YYYY" value={day} set={setDay} limit={10} />
       <Input label="Time · HH:MM" value={time} set={setTime} limit={5} />
     </View>
   );
@@ -261,7 +262,7 @@ export function TrainingCard({
       title={log.name}
       detail={[
         [
-          dated ? log.local_date : null,
+          dated ? displayDate(log.local_date) : null,
           log.local_time,
           log.kcal === null
             ? "Calories unreported"

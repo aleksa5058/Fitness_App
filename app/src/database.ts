@@ -16,8 +16,8 @@ export function migrate(db: Connection, foods: Food[]) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > 4) throw Error("Newer database version");
-  if (version === 4) return;
+  if (version > 5) throw Error("Newer database version");
+  if (version === 5) return;
   db.execSync("BEGIN IMMEDIATE");
   try {
     if (version === 0) {
@@ -69,7 +69,8 @@ CREATE INDEX exercise_usage ON workout_items(exercise_id);
 CREATE TABLE training_logs(id TEXT PRIMARY KEY NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('Workout','Activity')),template_id TEXT REFERENCES workouts(id) ON DELETE SET NULL,name TEXT NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,timestamp TEXT NOT NULL,zone TEXT NOT NULL,notes TEXT NOT NULL,kcal_override REAL CHECK(kcal_override>=0),kcal REAL CHECK(kcal>=0),entries TEXT NOT NULL);
 CREATE INDEX training_date ON training_logs(local_date,local_time);
 `);
-    db.execSync(`
+    if (version < 4)
+      db.execSync(`
 ALTER TABLE training_logs ADD COLUMN source_workout_id TEXT;
 UPDATE training_logs SET source_workout_id=template_id;
 CREATE TABLE workout_plans(
@@ -90,7 +91,22 @@ CREATE TABLE reminder_settings(
 );
 INSERT INTO reminder_settings(id) VALUES(1);
 CREATE TABLE calorie_alert_days(local_date TEXT PRIMARY KEY NOT NULL);
-PRAGMA user_version=4; COMMIT`);
+`);
+    db.execSync(`
+CREATE TABLE quest_workout_requirements(
+ quest_id TEXT NOT NULL REFERENCES quests(id) ON DELETE CASCADE,
+ workout_id TEXT NOT NULL, workout_name TEXT NOT NULL,
+ required INTEGER NOT NULL CHECK(required > 0 AND typeof(required)='integer'),
+ PRIMARY KEY(quest_id,workout_id)
+);
+INSERT INTO quest_workout_requirements
+ SELECT q.id,q.filter_value,COALESCE(w.name,(
+  SELECT t.name FROM training_logs t WHERE t.source_workout_id=q.filter_value
+  ORDER BY t.local_date DESC,t.local_time DESC LIMIT 1
+ ),'Archived Workout'),q.target
+ FROM quests q LEFT JOIN workouts w ON w.id=q.filter_value
+ WHERE q.metric='workouts' AND q.filter_kind='workout';
+PRAGMA user_version=5; COMMIT`);
   } catch (e) {
     db.execSync("ROLLBACK");
     throw e;

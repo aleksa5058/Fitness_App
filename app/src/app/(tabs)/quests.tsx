@@ -3,27 +3,25 @@ import { View, Text } from "react-native";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Action, Page, Card, useToday, s } from "../../ui";
-import { shift, monday, localKey, weekRange } from "../../domain";
+import { shift, monday, localKey, weekRange, displayDate } from "../../domain";
 import { Button, useRefresh } from "../../forms";
-import { questMetrics, questProgress, type Quest } from "../../planning";
+import {
+  questMetrics,
+  questProgress,
+  quests,
+  requiredWorkoutProgress,
+} from "../../planning";
 import { history } from "../../training";
 import { fmt } from "../../food";
 
-const label = (date: Date) =>
-  date.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+const label = (date: Date) => displayDate(localKey(date));
 export default function Quests() {
   const today = useToday();
   const db = useSQLiteContext();
   useRefresh();
   const [week, setWeek] = useState<Date | null>(null);
   const start = monday(week ?? today);
-  const goals = db.getAllSync<Quest>(
-    "SELECT * FROM quests ORDER BY name COLLATE NOCASE",
-  );
+  const goals = quests(db);
   const logs = goals.length ? history(db, { week: weekRange(start) }) : [];
   return (
     <Page title="Weekly Quests">
@@ -52,6 +50,7 @@ export default function Quests() {
       />
       {goals.map((quest) => {
         const progress = questProgress(quest, logs);
+        const requirements = requiredWorkoutProgress(quest.requirements, logs);
         const filter =
           quest.filter_kind === "workout"
             ? (db.getFirstSync<{ name: string }>(
@@ -70,7 +69,21 @@ export default function Quests() {
               fmt(quest.target) +
               " " +
               questMetrics[quest.metric][1] +
-              (filter ? " · " + filter : "")
+              (requirements.length
+                ? "\n" +
+                  requirements
+                    .map(
+                      (item) =>
+                        item.workout_name +
+                        " · " +
+                        item.completed +
+                        " / " +
+                        item.required,
+                    )
+                    .join("\n")
+                : filter
+                  ? " · " + filter
+                  : "")
             }
             onPress={() =>
               router.push({ pathname: "/quest", params: { id: quest.id } })

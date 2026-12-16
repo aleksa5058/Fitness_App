@@ -42,7 +42,7 @@ export function StartButtons({ day }: { day?: string }) {
       {(["Workout", "Activity"] as const).map((kind) => (
         <View key={kind} style={{ flex: 1 }}>
           <Button
-            title={"+ " + kind}
+            title={kind === "Workout" ? "+ Workout" : "Log activity"}
             primary={kind === "Workout"}
             onPress={() =>
               router.push({

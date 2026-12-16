@@ -5,7 +5,12 @@ import { randomUUID } from "expo-crypto";
 import { Text } from "react-native";
 import { Page, Card, s } from "../ui";
 import { Button, Input, When, save, remove, useRefresh } from "../forms";
-import { localKey, numberValue } from "../domain";
+import {
+  displayDate,
+  localKey,
+  numberValue,
+  parseDisplayDate,
+} from "../domain";
 import { stamp, timeNow } from "../food";
 import { plans, savePlan } from "../planning";
 import { refreshReminders } from "../reminders";
@@ -27,7 +32,7 @@ export default function PlanEditor() {
   );
   const [workout, choose] = useState(old?.workout_id ?? route.template ?? "");
   const [day, setDay] = useState(
-    old?.local_date ?? route.day ?? localKey(new Date()),
+    displayDate(old?.local_date ?? route.day ?? localKey(new Date())),
   );
   const [time, setTime] = useState(old?.local_time ?? timeNow());
   const [lead, setLead] = useState(String(old?.lead_minutes ?? 60));
@@ -35,7 +40,7 @@ export default function PlanEditor() {
 
   function submit(skipped: 0 | 1) {
     if (!selected) throw Error("Choose a Workout.");
-    const date = stamp(day, time);
+    const date = stamp(parseDisplayDate(day) ?? "", time);
     savePlan(db, {
       id,
       workout_id: workout,
@@ -53,7 +58,12 @@ export default function PlanEditor() {
         <>
           <Card
             title={old.name}
-            detail={old.local_date + " · " + old.local_time + " · Completed"}
+            detail={
+              displayDate(old.local_date) +
+              " · " +
+              old.local_time +
+              " · Completed"
+            }
             icon="check-circle"
           />
           <Button

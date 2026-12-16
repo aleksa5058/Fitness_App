@@ -9,6 +9,8 @@ import {
   crossesThreshold,
   plans,
   questProgress,
+  quests,
+  requiredWorkoutProgress,
   reminderSettings,
   savePlan,
   saveQuest,
@@ -213,4 +215,63 @@ test("skipping and rescheduling a plan and reminder defaults", (t) => {
   assert.equal(crossesThreshold(1799, 1800, 2000, 90), true);
   assert.equal(crossesThreshold(1800, 1850, 2000, 90), false);
   assert.equal(crossesThreshold(1800, 1700, 2000, 90), false);
+});
+
+test("specific Workout Quests require each named Workout, including after migration", (t) => {
+  const db = open();
+  t.after(() => db.close());
+
+  // Recreate the schema 4 state around the Quest tables before migration.
+  db.runSync(
+    "INSERT INTO quests VALUES(?,?,?,?,?,?)",
+    quest.id,
+    quest.name,
+    "workouts",
+    "workout",
+    template.id,
+    4,
+  );
+  db.execSync("DROP TABLE quest_workout_requirements; PRAGMA user_version=4;");
+  migrate(db, catalog.foods);
+  assert.deepEqual(quests(db, quest.id)[0].requirements, [
+    { workout_id: template.id, workout_name: template.name, required: 4 },
+  ]);
+
+  const other = { ...template, id: "second-template", name: "Second Workout" };
+  storeTemplate(db, other);
+  saveQuest(db, {
+    ...quest,
+    filter_kind: "workout",
+    filter_value: "",
+    target: 0,
+    requirements: [
+      { workout_id: template.id, workout_name: template.name, required: 2 },
+      { workout_id: other.id, workout_name: other.name, required: 2 },
+    ],
+  });
+  const saved = quests(db, quest.id)[0];
+  assert.equal(saved.target, 4);
+  for (let count = 1; count <= 4; count++)
+    storeTraining(db, header("first-" + count), [row]);
+  assert.equal(questProgress(saved, history(db)), 2);
+  storeTraining(
+    db,
+    { ...header("second-1"), template_id: other.id, name: other.name },
+    [walk],
+  );
+  assert.equal(questProgress(saved, history(db)), 3);
+  assert.deepEqual(
+    requiredWorkoutProgress(saved.requirements, history(db)).map(
+      (item) => item.completed,
+    ),
+    [1, 4],
+  );
+  storeTraining(
+    db,
+    { ...header("second-2"), template_id: other.id, name: other.name },
+    [walk],
+  );
+  assert.equal(questProgress(saved, history(db)), 4);
+  db.runSync("DELETE FROM workouts WHERE id=?", other.id);
+  assert.equal(questProgress(quests(db, quest.id)[0], history(db)), 4);
 });

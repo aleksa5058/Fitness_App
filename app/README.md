@@ -8,7 +8,7 @@ preview runs without Metro or internet. The launcher does not rebuild changed co
 
 Use **Nutrition** to choose a day, then add a food or supplement. The global
 plus menu starts a new entry for today. Calendar also supports dated entries.
-Enter local dates as YYYY-MM-DD and times as HH:MM. Tap a journal record to
+Enter local dates as DD-MM-YYYY and times as HH:MM. Tap a journal record to
 edit it or confirm deletion. Choose daily reference targets in Today → Settings.
 
 - Search by food or brand, use a one-off entry, or create a custom food under
@@ -36,7 +36,10 @@ for walking and keep Estimated kcal enabled to enter a manual estimate.
   changing the library defaults. Start Workout opens blank actuals. Use
   Skip for omitted exercises. Empty set rows are ignored. Volume sums
   reps × kg for rows with both values, with no multiplier for unilateral work.
-- Log a single exercise using + Activity. Choose a date in Calendar for
+  Use the copy icon to duplicate a set. Copy sets from last Workout fills
+  matching exercises with no sets entered yet. Copied sets stay editable.
+- Use Log activity for Walking or any library exercise. A Workout template is
+  optional. Choose a date in Calendar for
   historical logging. Tap a record in History, Today or Calendar to edit or
   delete it. Entries are saved on completion. There is no draft recovery.
 - The session estimate overrides individual estimates. If omitted, known
@@ -56,6 +59,8 @@ the plan. Deleting a template removes its plans and retains its training history
 In **Quests**, set a Workout count, standalone activity count, distance or
 duration target. Filter by exercise category, tag or Workout as applicable.
 A Workout counts once even when multiple performed exercises match.
+Choose Specific Workouts to set a separate weekly count for each named Workout.
+Extra sessions of one Workout do not fill another Workout’s target.
 Distance and duration sum the matching performed metrics. Weeks run Monday
 through Sunday in device-local time. Progress is recalculated from saved history.
 
@@ -64,6 +69,7 @@ delay delivery. A plan needs a reminder time that is still in the future.
 The Sunday review defaults to 19:00. The calorie check-in defaults to 90%
 of the daily reference, uses today's food saves and alerts once per local day.
 Schema 4 adds plans, Quest rules, reminder preferences and daily alert history.
+Schema 5 preserves existing Quest goals and adds per-Workout requirements.
 
 Charts and recovery are scheduled for M5. See the
 [implementation plan](../Docs/IMPLEMENTATION_PLAN.md).

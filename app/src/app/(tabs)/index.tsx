@@ -1,4 +1,4 @@
-import { questProgress, type Quest } from "../../planning";
+import { questProgress, quests } from "../../planning";
 import { activityTotals, history } from "../../training";
 import { totals, fmt } from "../../food";
 import { localKey, weekRange } from "../../domain";
@@ -22,9 +22,11 @@ export default function Today() {
     day = localKey(date),
     summary = totals(db, day);
   const burn = activityTotals(db, day);
-  const quests = db.getAllSync<Quest>("SELECT * FROM quests");
-  const records = quests.length ? history(db, { week: weekRange(date) }) : [];
-  const achieved = quests.filter(
+  const goalsForWeek = quests(db);
+  const records = goalsForWeek.length
+    ? history(db, { week: weekRange(date) })
+    : [];
+  const achieved = goalsForWeek.filter(
     (quest) => questProgress(quest, records) >= quest.target,
   ).length;
   const data = [
@@ -54,8 +56,8 @@ export default function Today() {
                   ? fmt(summary.protein)
                   : icon === "activity" && burn.kcal !== null
                     ? fmt(burn.kcal)
-                    : icon === "award" && quests.length
-                      ? achieved + " / " + quests.length
+                    : icon === "award" && goalsForWeek.length
+                      ? achieved + " / " + goalsForWeek.length
                       : "—"}{" "}
               <Text style={s.sub}>{unit}</Text>
             </Text>
@@ -63,7 +65,7 @@ export default function Today() {
               {target
                 ? "of " + target + " target"
                 : !unit
-                  ? quests.length
+                  ? goalsForWeek.length
                     ? "Quests reached this week"
                     : "No active quests"
                   : icon === "activity"

@@ -5,7 +5,12 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { randomUUID } from "expo-crypto";
 import { Page, s } from "../ui";
-import { localKey, numberValue } from "../domain";
+import {
+  displayDate,
+  localKey,
+  parseDisplayDate,
+  numberValue,
+} from "../domain";
 import {
   totals,
   type Food,
@@ -65,7 +70,7 @@ export default function FoodForm() {
   );
   const [meal, setMeal] = useState(old?.meal || "No label");
   const [day, setDay] = useState(
-    old?.local_date ?? p.day ?? localKey(new Date()),
+    displayDate(old?.local_date ?? p.day ?? localKey(new Date())),
   );
   const [time, setTime] = useState(old?.local_time ?? timeNow());
   const [overrides, setOverrides] = useState<
@@ -127,7 +132,8 @@ export default function FoodForm() {
         !!food,
       );
     } else {
-      const before = totals(db, day).kcal;
+      const when = stamp(parseDisplayDate(day) ?? "", time, old);
+      const before = totals(db, when.local_date).kcal;
       putLog(db, {
         id: old?.id ?? entryId,
         food_id: library && food ? food.id : null,
@@ -138,9 +144,9 @@ export default function FoodForm() {
         meal: meal === "No label" ? "" : meal,
         notes,
         ...nutrition,
-        ...stamp(day, time, old),
+        ...when,
       });
-      calorieHeadsUp(db, day, before);
+      calorieHeadsUp(db, when.local_date, before);
     }
   }
   function preview() {

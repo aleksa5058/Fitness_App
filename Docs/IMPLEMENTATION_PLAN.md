@@ -173,5 +173,8 @@ Keep main buildable once the scaffold lands.
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 
-Keep previous-set copy-forward, recent/frequent shortcuts and reusable meals
-for v1.1. Other deferred work stays in specification section 12.
+Before M5, user-requested workflow updates added editable set duplication and
+copying from the previous Workout, day-month-year input and display, named
+Workout requirements in Quests, and a direct Walking entry. The schema 5
+upgrade and all 18 automated checks passed. Recent and frequent shortcuts
+and reusable meals stay in v1.1. See specification section 12 for the rest.

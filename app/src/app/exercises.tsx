@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Card, Page } from "../ui";
+import { Action, Card, Page, s } from "../ui";
 import { Input, Button, useRefresh } from "../forms";
 import { exercises, labels } from "../training";
 export default function Library() {
@@ -28,21 +29,34 @@ export default function Library() {
         set={set}
       />
       {results.map((e) => (
-        <Card
-          key={e.id}
-          icon="edit-2"
-          title={e.name}
-          detail={[
-            e.category,
-            e.tags,
-            e.metrics.map((k) => labels[k]).join(", "),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          onPress={() =>
-            router.push({ pathname: "/exercise", params: { id: e.id } })
-          }
-        />
+        <View style={s.row} key={e.id}>
+          <View style={{ flex: 1 }}>
+            <Card
+              icon="edit-2"
+              title={e.name}
+              detail={[
+                e.category,
+                e.tags,
+                e.metrics.map((k) => labels[k]).join(", "),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              onPress={() =>
+                router.push({ pathname: "/exercise", params: { id: e.id } })
+              }
+            />
+          </View>
+          <Action
+            icon="play"
+            label={"Log " + e.name}
+            onPress={() =>
+              router.push({
+                pathname: "/session",
+                params: { kind: "Activity", exercise: e.id },
+              })
+            }
+          />
+        </View>
       ))}
       {!results.length && (
         <Card

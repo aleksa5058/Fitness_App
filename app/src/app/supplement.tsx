@@ -5,7 +5,12 @@ import { useSQLiteContext } from "expo-sqlite";
 import { router, useLocalSearchParams } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { Page, s } from "../ui";
-import { localKey, numberValue } from "../domain";
+import {
+  displayDate,
+  localKey,
+  parseDisplayDate,
+  numberValue,
+} from "../domain";
 import {
   totals,
   type Dose,
@@ -40,7 +45,7 @@ export default function Supplement() {
   const [kind, setKind] = useState(old?.kind ?? "Creatine");
   const [amount, set] = useState(old ? String(old.dose) : "");
   const [day, setDay] = useState(
-    old?.local_date ?? p.day ?? localKey(new Date()),
+    displayDate(old?.local_date ?? p.day ?? localKey(new Date())),
   );
   const [time, setTime] = useState(old?.local_time ?? timeNow());
   const [notes, setNotes] = useState(old?.notes ?? "");
@@ -51,7 +56,7 @@ export default function Supplement() {
   const [link, setLink] = useState(old?.linked_id ?? null);
   const existing = db.getAllSync<Log>(
     "SELECT * FROM food_logs WHERE local_date=? AND id NOT IN (SELECT linked_id FROM supplement_logs WHERE linked_id IS NOT NULL AND id<>?) ORDER BY local_time DESC",
-    day,
+    parseDisplayDate(day) ?? "",
     old?.id ?? "",
   );
   const selected = existing.find((f) => f.id === link);
@@ -59,7 +64,7 @@ export default function Supplement() {
   const attach = kind === "Whey" && mode === "Link existing";
   function submit() {
     const dose = check(numberValue(amount), true),
-      when = stamp(day, time, old);
+      when = stamp(parseDisplayDate(day) ?? "", time, old);
     if (attach && !selected)
       throw Error("Select an existing food from this day.");
     if (add && !food) throw Error("Choose a library food.");
@@ -78,7 +83,7 @@ export default function Supplement() {
             ...portion(food, dose, food.basis),
           }
         : undefined;
-    const before = entry ? totals(db, day).kcal : 0;
+    const before = entry ? totals(db, when.local_date).kcal : 0;
     putDose(
       db,
       {
@@ -91,7 +96,7 @@ export default function Supplement() {
       },
       entry,
     );
-    if (entry) calorieHeadsUp(db, day, before);
+    if (entry) calorieHeadsUp(db, when.local_date, before);
   }
   const q = Number(amount.replace(",", "."));
   return (

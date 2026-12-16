@@ -18,6 +18,10 @@ import {
   actual,
   targetsFor,
   deleteExercise,
+  duplicateSet,
+  matchingPreviousSets,
+  previousWorkout,
+  walking,
 } from "../src/training.ts";
 import { stamp } from "../src/food.ts";
 import catalog from "../assets/foods.json" with { type: "json" };
@@ -188,4 +192,51 @@ test("custom metrics, invalid values and transactional template rollback", () =>
   assert.equal(templates(db)[0].items.length, 2);
   assert.equal(templates(db)[0].items[0].name, "Row");
   db.close();
+});
+
+test("duplicate and copy sets preserve originals and match exercise occurrences", (t) => {
+  const db = open();
+  t.after(() => db.close());
+  fill(db);
+  const sets = duplicateSet(performed.sets, 0);
+  assert.equal(sets.length, 4);
+  assert.deepEqual(sets[0], sets[1]);
+  sets[1].reps = "15";
+  assert.equal(sets[0].reps, "12");
+  storeTraining(db, header, [
+    performed,
+    { ...performed, sets: [{ reps: "18", load_kg: "11" }] },
+  ]);
+  storeTraining(
+    db,
+    { ...header, id: "future", ...stamp("2026-12-17", "12:34") },
+    [performed],
+  );
+  const previous = previousWorkout(db, plan.id, day, "18:00");
+  assert.equal(previous.local_date, day);
+  const compatible = matchingPreviousSets(
+    [row, { ...row, metrics: ["sets", "reps"] }, walk],
+    JSON.parse(previous.entries),
+  );
+  assert.deepEqual(
+    compatible[0].map((set) => set.load_kg),
+    ["8", "8", "10"],
+  );
+  assert.deepEqual(compatible[1], [{ reps: "18" }]);
+  assert.deepEqual(compatible[2], []);
+});
+
+test("Walking can be saved without a Workout or exercise definition", (t) => {
+  const db = open();
+  t.after(() => db.close());
+  storeTraining(
+    db,
+    { ...header, kind: "Activity", name: walking.name, template_id: null },
+    [{ ...draft(walking), values: { distance_km: "5", duration_min: "45" } }],
+  );
+  assert.equal(exercises(db).length, 0);
+  assert.equal(history(db)[0].kind, "Activity");
+  assert.equal(history(db)[0].template_id, null);
+  assert.equal(history(db)[0].entries[0].values.distance_km, 5);
+  assert.equal(activityTotals(db, day).kcal, null);
 });

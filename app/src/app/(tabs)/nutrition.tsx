@@ -31,7 +31,7 @@ export default function Nutrition() {
           onPress={() => set(null)}
           style={[s.text, { textAlign: "center", flex: 1 }]}
         >
-          {dayLabel(d)} {d.getFullYear()}
+          {dayLabel(d)}
           {day !== localKey(today) && (
             <Text style={{ color: mint }}>{"\nReturn to today"}</Text>
           )}
