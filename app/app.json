@@ -18,13 +18,22 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.aleksa5058.fitnesstracker",
-      "allowBackup": false
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.ACCESS_LOCAL_NETWORK"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      "expo-router",
+      "expo-font"
+    ],
+    "scheme": "fitnesstracker"
   }
 }

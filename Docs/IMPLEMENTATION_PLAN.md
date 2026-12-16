@@ -4,7 +4,7 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M1, foundation.** M0 emulator smoke test passed. Check a box only
+**Current milestone — M2, nutrition.** M1 verified on Fitness_API_37. Check a box only
 after verification. Record commands, results, device details and remaining limitations
 in the milestone log. Scenario numbers refer to section 9 of the specification.
 
@@ -85,10 +85,10 @@ file sharing outside database transactions and handle failures separately.
 
 ## M1 — Foundation and navigation
 
-- [ ] Build Today, Nutrition, Workouts, Stats and Quests tabs, persistent add
+- [x] Build Today, Nutrition, Workouts, Stats and Quests tabs, persistent add
   sheet, Today settings gear, calendar route, Android back behavior and empty states.
-- [ ] Implement database boot, migrations, catalog seed, unit and date utilities.
-- [ ] Verify restart persistence, no duplicate foods, migration failure recovery,
+- [x] Implement database boot, migrations, catalog seed, unit and date utilities.
+- [x] Verify restart persistence, no duplicate foods, migration failure recovery,
   Serbian midnight and daylight saving boundaries. Smoke-test a bundled APK
   in airplane mode with Metro stopped (scenario 1).
 
@@ -166,6 +166,7 @@ Keep main buildable once the scaffold lands.
 | --- | --- | --- | --- |
 | 2026-12-16 | M0 started | Initial docs pushed, Windows tools inspected | Install and verify toolchain |
 | 2026-12-16 | M0 build verified | Gradle debug build, API 37 cold launch and SQLite integrity check passed with local network access denied | M1 migrations, seed and navigation |
+| 2026-12-16 | M1 verified | Bundled x86_64 build, offline launch, tabs, calendar, settings restart, 26 foods, SQLite rollback, date tests, lint and TypeScript passed | M2 food logs, supplements and imports |
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 

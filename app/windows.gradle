@@ -1,0 +1,16 @@
+// Keep generated C++ paths within Windows Ninja's path limit.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin("com.android.library") {
+        project.androidComponents.finalizeDsl { android ->
+            android.defaultConfig.externalNativeBuild.cmake.arguments.add("-DCMAKE_OBJECT_PATH_MAX=240")
+        }
+    }
+}
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin("com.android.application") {
+        project.androidComponents.finalizeDsl { android ->
+            android.externalNativeBuild.cmake.buildStagingDirectory = project.file("${System.getProperty('user.home')}/.gradle/fitness-cxx/${Integer.toHexString(project.rootDir.path.hashCode())}")
+            android.defaultConfig.externalNativeBuild.cmake.arguments.add("-DCMAKE_OBJECT_PATH_MAX=250")
+        }
+    }
+}

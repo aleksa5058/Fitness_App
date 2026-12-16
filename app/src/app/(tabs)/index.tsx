@@ -1,0 +1,72 @@
+import { useFocusEffect, router } from "expo-router";
+import { useCallback, useState } from "react";
+import { Text, View } from "react-native";
+import { useSQLiteContext } from "expo-sqlite";
+import { goals } from "../../database";
+import { Page, Card, s, dayLabel, useToday, field, mint } from "../../ui";
+import Icon from "@expo/vector-icons/Feather";
+export default function Today() {
+  const db = useSQLiteContext();
+  const [targets, set] = useState(() => goals(db));
+  useFocusEffect(
+    useCallback(() => {
+      set(goals(db));
+    }, [db]),
+  );
+  const data = [
+    ["Consumed", "sun", "kcal", targets.calories],
+    ["Activity burn", "activity", "kcal", null],
+    ["Protein", "zap", "g", targets.protein],
+    ["Weekly Quests", "award", "", null],
+  ] as const;
+  return (
+    <Page title="Today" sub={dayLabel(useToday())} calendar settings>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+        {data.map(([title, icon, unit, target]) => (
+          <View
+            key={title}
+            style={[s.card, { flexGrow: 1, width: "46%", padding: 14 }]}
+          >
+            <View style={[s.row, { gap: 7 }]}>
+              <Icon name={icon} color={mint} size={16} />
+              <Text style={[s.sub, { fontWeight: "600", flex: 1 }]}>
+                {title}
+              </Text>
+            </View>
+            <Text style={s.title}>
+              — <Text style={s.sub}>{unit}</Text>
+            </Text>
+            <Text style={s.sub}>
+              {target
+                ? "of " + target + " target"
+                : !unit
+                  ? "No active quests"
+                  : icon === "activity"
+                    ? "No estimate"
+                    : "No entries yet"}
+            </Text>
+            {target !== null && (
+              <View
+                style={{ height: 4, backgroundColor: field, borderRadius: 4 }}
+              />
+            )}
+          </View>
+        ))}
+      </View>
+      <Text style={s.label}>Today’s journal</Text>
+      <Card
+        title="No entries today"
+        detail="Your food, workouts and activities will appear here."
+        icon="book-open"
+      />
+      {!targets.calories && !targets.protein && (
+        <Card
+          title="Set daily targets"
+          detail="Choose a calorie or protein goal."
+          icon="target"
+          onPress={() => router.push("/settings")}
+        />
+      )}
+    </Page>
+  );
+}
