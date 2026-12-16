@@ -1,0 +1,8 @@
+# Local release artifacts, private keys and test exports.
+/release/
+*.apk
+*.aab
+*.p12
+*.jks
+*.keystore
+*.dpapi

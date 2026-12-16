@@ -1,4 +1,5 @@
-import { Directory, File, Paths } from "expo-file-system";
+import { DecodeUTF8 } from "fflate";
+import { Directory, File, FileMode, Paths } from "expo-file-system";
 import { getDocumentAsync } from "expo-document-picker";
 import { isAvailableAsync, shareAsync } from "expo-sharing";
 
@@ -84,27 +85,40 @@ export async function deliverFile(
   return "Share sheet closed. Use Save to folder to keep a local copy.";
 }
 
-export async function pickBackupText(limit: number) {
+export async function pickJsonText(limit: number) {
   const result = await getDocumentAsync({
     type: "*/*",
-    copyToCacheDirectory: true,
+    copyToCacheDirectory: false,
   });
   if (result.canceled) return null;
   const asset = result.assets[0];
+  if (!asset.name.toLowerCase().endsWith(".json"))
+    throw Error("Choose a .json file.");
+  const oversize =
+    "Choose a nonempty JSON file up to " + limit / (1024 * 1024) + " MiB.";
+  if ((asset.size ?? 0) > limit) throw Error(oversize);
+
   const file = new File(asset.uri);
+  const handle = file.open(FileMode.ReadOnly);
   try {
-    if (!asset.name.toLowerCase().endsWith(".json"))
-      throw Error("Choose a JSON backup file.");
-    if ((asset.size ?? 0) > limit || !file.size || file.size > limit)
-      throw Error("Choose a nonempty backup up to 32 MiB.");
-    return { name: asset.name, text: await file.text() };
-  } finally {
-    if (file.uri.startsWith(Paths.cache.uri.replace(/\/$/, "") + "/")) {
-      try {
-        file.delete();
-      } catch {
-        /* The OS can clear this cache. */
+    const chunks: string[] = [];
+    const decoder = new DecodeUTF8((text) => chunks.push(text));
+    let size = 0;
+    while (true) {
+      const bytes = await handle.readBytes(
+        Math.min(64 * 1024, limit + 1 - size),
+      );
+      size += bytes.length;
+      if (size > limit) throw Error(oversize);
+      if (!bytes.length) {
+        decoder.push(bytes, true);
+        break;
       }
+      decoder.push(bytes);
     }
+    if (!size) throw Error(oversize);
+    return { name: asset.name, text: chunks.join("").replace(/^\uFEFF/, "") };
+  } finally {
+    handle.close();
   }
 }

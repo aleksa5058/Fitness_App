@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { getDocumentAsync } from "expo-document-picker";
-import { File, Paths } from "expo-file-system";
+import { pickJsonText } from "../local-files";
 import { randomUUID } from "expo-crypto";
 import { useSQLiteContext } from "expo-sqlite";
 import { Page, s } from "../ui";
@@ -20,37 +19,19 @@ export default function Import() {
     say("");
     pick("Skip matches");
     try {
-      const result = await getDocumentAsync({
-        type: "*/*",
-        copyToCacheDirectory: true,
-      });
-      if (result.canceled) return;
-      const asset = result.assets[0],
-        file = new File(asset.uri);
-      try {
-        if (!asset.name.toLowerCase().endsWith(".json"))
-          throw Error("Choose a .json file.");
-        if (!file.size || file.size > maxBytes)
-          throw Error("Choose a nonempty file up to 1 MiB.");
-        const raw = await file.text();
+      const result = await pickJsonText(maxBytes);
+      if (result)
         set(
           preview(
-            raw,
+            result.text,
             db.getAllSync<Food>("SELECT * FROM food_definitions"),
             randomUUID,
           ),
         );
-      } catch (e) {
-        say(e instanceof Error ? e.message : "Could not read this catalog.");
-      } finally {
-        if (file.uri.startsWith(Paths.cache.uri + "/")) {
-          try {
-            file.delete();
-          } catch {
-            /* OS cache cleanup */
-          }
-        }
-      }
+    } catch (error) {
+      say(
+        error instanceof Error ? error.message : "Could not read this catalog.",
+      );
     } finally {
       wait(false);
     }

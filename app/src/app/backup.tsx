@@ -17,7 +17,7 @@ import {
 import {
   deliverFile,
   fileStamp,
-  pickBackupText,
+  pickJsonText,
   type Destination,
 } from "../local-files";
 import { syncReminders } from "../reminders";
@@ -70,7 +70,7 @@ export default function BackupScreen() {
     setPending(null);
     report("");
     try {
-      const file = await pickBackupText(backupMaxBytes);
+      const file = await pickJsonText(backupMaxBytes);
       if (file) setPending({ name: file.name, backup: readBackup(file.text) });
     } catch (error) {
       report(error instanceof Error ? error.message : "Could not read backup.");

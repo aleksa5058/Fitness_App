@@ -24,7 +24,8 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.ACCESS_LOCAL_NETWORK"
-      ]
+      ],
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -34,7 +35,8 @@
       "expo-router",
       "expo-font",
       "expo-notifications",
-      "expo-sharing"
+      "expo-sharing",
+      "./plugins/with-offline-android"
     ],
     "scheme": "fitnesstracker"
   }

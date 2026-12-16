@@ -9,6 +9,10 @@ gradle.beforeProject { project ->
 gradle.beforeProject { project ->
     project.pluginManager.withPlugin("com.android.application") {
         project.androidComponents.finalizeDsl { android ->
+            def fitnessVersionCode = project.findProperty("fitnessVersionCode")
+            if (fitnessVersionCode != null) {
+                android.defaultConfig.versionCode = Integer.parseInt(fitnessVersionCode.toString())
+            }
             android.externalNativeBuild.cmake.buildStagingDirectory = project.file("${System.getProperty('user.home')}/.gradle/fitness-cxx/${Integer.toHexString(project.rootDir.path.hashCode())}")
             android.defaultConfig.externalNativeBuild.cmake.arguments.add("-DCMAKE_OBJECT_PATH_MAX=250")
         }
