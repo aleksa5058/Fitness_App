@@ -16,8 +16,8 @@ export function migrate(db: Connection, foods: Food[]) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > 2) throw Error("Newer database version");
-  if (version === 2) return;
+  if (version > 3) throw Error("Newer database version");
+  if (version === 3) return;
   db.execSync("BEGIN IMMEDIATE");
   try {
     if (version === 0) {
@@ -39,7 +39,8 @@ CREATE TABLE food_definitions(id TEXT PRIMARY KEY NOT NULL,name TEXT NOT NULL CH
           n.fat_g,
         );
     }
-    db.execSync(`
+    if (version < 2)
+      db.execSync(`
 ALTER TABLE food_definitions ADD COLUMN brand TEXT NOT NULL DEFAULT '';
 ALTER TABLE food_definitions ADD COLUMN notes TEXT NOT NULL DEFAULT '';
 ALTER TABLE food_definitions ADD COLUMN import_version INTEGER;
@@ -58,7 +59,15 @@ CREATE TABLE supplement_logs(
  notes TEXT NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,timestamp TEXT NOT NULL,zone TEXT NOT NULL,
  CHECK(kind='Whey' OR linked_id IS NULL));
 CREATE INDEX supplement_date ON supplement_logs(local_date,local_time);
-PRAGMA user_version=2; COMMIT`);
+`);
+    db.execSync(`
+CREATE TABLE exercises(id TEXT PRIMARY KEY NOT NULL,name TEXT NOT NULL,category TEXT NOT NULL,tags TEXT NOT NULL,description TEXT NOT NULL,url TEXT NOT NULL,metrics TEXT NOT NULL,targets TEXT NOT NULL);
+CREATE TABLE workouts(id TEXT PRIMARY KEY NOT NULL,program_id TEXT NOT NULL REFERENCES programs(id),name TEXT NOT NULL);
+CREATE TABLE workout_items(workout_id TEXT NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,position INTEGER NOT NULL, exercise_id TEXT NOT NULL REFERENCES exercises(id),targets TEXT NOT NULL, PRIMARY KEY(workout_id,position));
+CREATE INDEX exercise_usage ON workout_items(exercise_id);
+CREATE TABLE training_logs(id TEXT PRIMARY KEY NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('Workout','Activity')),template_id TEXT REFERENCES workouts(id) ON DELETE SET NULL,name TEXT NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,timestamp TEXT NOT NULL,zone TEXT NOT NULL,notes TEXT NOT NULL,kcal_override REAL CHECK(kcal_override>=0),kcal REAL CHECK(kcal>=0),entries TEXT NOT NULL);
+CREATE INDEX training_date ON training_logs(local_date,local_time);
+PRAGMA user_version=3; COMMIT`);
   } catch (e) {
     db.execSync("ROLLBACK");
     throw e;

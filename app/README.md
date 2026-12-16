@@ -25,7 +25,28 @@ edit it or confirm deletion. Choose daily reference targets in Today → Setting
   IDs. Matching names default to skip or can be imported separately. Only
   confirmed valid rows are written, in one transaction. No backup restore here.
 
-Workouts, stats and quests are still previews. See the
+## Workouts and activities
+
+Start in Workouts → Exercise library → New exercise. Pick a preset, adjust
+the fields, and optionally set targets. Enable Sets and Reps or Load for
+individual rows. Rep targets accept ranges such as 8–12. Choose Cardio
+for walking and keep Estimated kcal enabled to enter a manual estimate.
+
+- Build Workout groups exercises in order. Adjust targets here without
+  changing the library defaults. Start Workout opens blank actuals. Use
+  Skip for omitted exercises. Empty set rows are ignored. Volume sums
+  reps × kg for rows with both values, with no multiplier for unilateral work.
+- Log a single exercise using + Activity. Choose a date in Calendar for
+  historical logging. Tap a record in History, Today or Calendar to edit or
+  delete it. Entries are saved on completion. There is no draft recovery.
+- The session estimate overrides individual estimates. If omitted, known
+  estimates are summed once. Unreported calories stay unknown.
+- Schema 3 stores ordered Workout items and completed records separately.
+  Each record snapshots exercise details, targets, sets and actual metrics.
+  Removing a Workout leaves completed records intact. Remove exercises from
+  reusable Workouts before deleting their definitions.
+
+Planning, charts and Quests are still pending. See the
 [implementation plan](../Docs/IMPLEMENTATION_PLAN.md).
 
 ## Local emulator build
@@ -45,7 +66,7 @@ script shortens C++ paths for Ninja. It applies only to this invocation.
     npx.cmd expo lint
     npx.cmd expo install --check
     npx.cmd expo-doctor
-    node --test tests/foundation.mjs tests/nutrition.mjs
+    node --test tests/foundation.mjs tests/nutrition.mjs tests/training.mjs
     node tests/android-sqlite.mjs
     npx.cmd expo prebuild --platform android --no-install
     $env:NODE_ENV = 'production'

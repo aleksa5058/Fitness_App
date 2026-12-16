@@ -4,7 +4,7 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M3, workouts and activities.** M2 verified on Fitness_API_37. Check a box only
+**Current milestone — M4, planning, journal and reminders.** M3 verified on Fitness_API_37. Check a box only
 after verification. Record commands, results, device details and remaining limitations
 in the milestone log. Scenario numbers refer to section 9 of the specification.
 
@@ -106,11 +106,11 @@ file sharing outside database transactions and handle failures separately.
 
 ## M3 — Workouts and activities
 
-- [ ] Implement configurable exercises, ordered reusable Workouts, targets,
+- [x] Implement configurable exercises, ordered reusable Workouts, targets,
   session logging, skipped items, varying sets and standalone activities.
-- [ ] Preserve non-set metrics. Use session calorie override when supplied,
+- [x] Preserve non-set metrics. Use session calorie override when supplied,
   otherwise sum known exercise estimates once. Leave missing estimates unknown.
-- [ ] Restart and verify 12 reps at 8, 8 and 10 kg across three sets, 312 kg
+- [x] Restart and verify 12 reps at 8, 8 and 10 kg across three sets, 312 kg
   volume, 5 km walking with blank calories and unchanged history after template
   edits (3, 4, 6). Recheck charts in M5.
 
@@ -168,6 +168,7 @@ Keep main buildable once the scaffold lands.
 | 2026-12-16 | M0 build verified | Gradle debug build, API 37 cold launch and SQLite integrity check passed with local network access denied | M1 migrations, seed and navigation |
 | 2026-12-16 | M1 verified | Bundled x86_64 build, offline launch, tabs, calendar, settings restart, 26 foods, SQLite rollback, date tests, lint and TypeScript passed | M2 food logs, supplements and imports |
 | 2026-12-16 | M2 verified | API 37 upgrade, food save, restart, delete, custom food, linked whey and file import passed. Automated tests cover date edits, snapshots, malformed data and rollback. | M3 exercises and sessions |
+| 2026-12-16 | M3 verified | API 37 restart retained 12 reps at 8, 8 and 10 kg (312 kg volume) after template edit. Walk retained 5 km without kcal. Override, deletion and quick-add passed. 11 checks passed. | M4 planning and Weekly Quests. Recheck charts in M5. |
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 

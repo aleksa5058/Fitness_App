@@ -1,3 +1,10 @@
+import {
+  history,
+  labels,
+  volume,
+  type Metric,
+  type Training,
+} from "./training";
 import { useState, useCallback } from "react";
 import { Text, View, Pressable, TextInput, Alert } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -226,7 +233,60 @@ export function remove(action: () => void, detail: string) {
     { text: "Delete", style: "destructive", onPress: () => save(action) },
   ]);
 }
-export function Journal({ day }: { day: string }) {
+export function TrainingCard({
+  log,
+  dated = false,
+}: {
+  log: Training;
+  dated?: boolean;
+}) {
+  const summary = log.entries
+    .filter((e) => !e.skipped)
+    .map((e) => {
+      const kg = volume(e.sets);
+      return [
+        log.kind === "Workout" ? e.exercise.name : null,
+        ...Object.entries(e.values)
+          .filter(([k]) => k !== "estimated_kcal")
+          .map(([k, v]) => labels[k as Metric] + " " + fmt(v)),
+        kg === null ? null : fmt(kg) + " kg volume",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    })
+    .filter(Boolean);
+  return (
+    <Card
+      icon={log.kind === "Workout" ? "layers" : "activity"}
+      title={log.name}
+      detail={[
+        [
+          dated ? log.local_date : null,
+          log.local_time,
+          log.kcal === null
+            ? "Calories unreported"
+            : fmt(log.kcal) + " kcal est.",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        ...summary,
+        log.notes,
+      ]
+        .filter(Boolean)
+        .join("\n")}
+      onPress={() =>
+        router.push({ pathname: "/session", params: { id: log.id } })
+      }
+    />
+  );
+}
+export function Journal({
+  day,
+  nutritionOnly = false,
+}: {
+  day: string;
+  nutritionOnly?: boolean;
+}) {
   const db = useSQLiteContext();
   useRefresh();
   const foods = db.getAllSync<Log>(
@@ -237,7 +297,8 @@ export function Journal({ day }: { day: string }) {
     "SELECT * FROM supplement_logs WHERE local_date=?",
     day,
   );
-  if (!foods.length && !doses.length)
+  const training = nutritionOnly ? [] : history(db, { day });
+  if (!foods.length && !doses.length && !training.length)
     return (
       <Card
         title="No entries yet"
@@ -247,10 +308,12 @@ export function Journal({ day }: { day: string }) {
     );
   return (
     <>
-      {[...foods, ...doses]
+      {[...foods, ...doses, ...training]
         .sort((a, b) => b.local_time.localeCompare(a.local_time))
         .map((l) =>
-          "dose" in l ? (
+          "entries" in l ? (
+            <TrainingCard key={l.id} log={l} />
+          ) : "dose" in l ? (
             <Card
               key={l.id}
               icon="droplet"

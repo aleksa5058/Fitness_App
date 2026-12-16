@@ -1,3 +1,4 @@
+import { StartButtons } from "../training-ui";
 import { Journal, AddButtons } from "../forms";
 import { useState } from "react";
 import { Text, View, Pressable } from "react-native";
@@ -97,6 +98,7 @@ export default function Calendar() {
       <Text style={s.text}>{dayLabel(selected)}</Text>
       <Card icon="calendar" title="Planned" detail="No scheduled workouts." />
       <AddButtons day={localKey(selected)} />
+      <StartButtons day={localKey(selected)} />
       <Journal day={localKey(selected)} />
     </Page>
   );

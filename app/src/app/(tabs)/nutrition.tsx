@@ -70,7 +70,7 @@ export default function Nutrition() {
         onPress={() => router.push({ pathname: "/library", params: { day } })}
       />
       <Text style={s.label}>Daily journal</Text>
-      <Journal day={day} />
+      <Journal nutritionOnly day={day} />
     </Page>
   );
 }

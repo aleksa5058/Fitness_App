@@ -3,7 +3,7 @@ import Icon from "@expo/vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Modal, View, Text, Pressable } from "react-native";
 import { useState } from "react";
-import { bg, ink, mint, muted, s, Action, type Glyph } from "../../ui";
+import { bg, ink, mint, muted, s, Action } from "../../ui";
 const tabs = [
   ["index", "Today", "home"],
   ["nutrition", "Nutrition", "coffee"],
@@ -11,13 +11,13 @@ const tabs = [
   ["stats", "Stats", "bar-chart-2"],
   ["quests", "Quests", "award"],
 ] as const;
-const items: [string, Glyph, string][] = [
+const items = [
   ["Food", "coffee", "/food"],
-  ["Workout", "layers", "/workouts"],
-  ["Activity", "activity", "/workouts"],
+  ["Workout", "layers", "/session?kind=Workout"],
+  ["Activity", "activity", "/session?kind=Activity"],
   ["Supplement", "droplet", "/supplement"],
   ["Measurement", "sliders", "/stats"],
-];
+] as const;
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const bottom = useSafeAreaInsets().bottom;
@@ -97,7 +97,7 @@ export default function Layout() {
             <Action label="Close" icon="x" onPress={() => setOpen(false)} />
           </View>
           <Text style={s.sub}>
-            Log food or supplements. Other sections are in preview.
+            Choose what to log. Measurements are in preview.
           </Text>
           {items.map(([title, icon, path]) => (
             <Pressable
@@ -105,9 +105,7 @@ export default function Layout() {
               accessibilityRole="button"
               onPress={() => {
                 setOpen(false);
-                router.navigate(
-                  path as "/food" | "/supplement" | "/workouts" | "/stats",
-                );
+                router.navigate(path);
               }}
               style={[s.row, { minHeight: 50 }]}
             >

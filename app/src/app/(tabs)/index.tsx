@@ -1,3 +1,4 @@
+import { activityTotals } from "../../training";
 import { totals, fmt } from "../../food";
 import { localKey } from "../../domain";
 import { Journal } from "../../forms";
@@ -19,6 +20,7 @@ export default function Today() {
   const date = useToday(),
     day = localKey(date),
     summary = totals(db, day);
+  const burn = activityTotals(db, day);
   const data = [
     ["Consumed", "sun", "kcal", targets.calories],
     ["Activity burn", "activity", "kcal", null],
@@ -44,7 +46,9 @@ export default function Today() {
                 ? fmt(summary.kcal)
                 : icon === "zap"
                   ? fmt(summary.protein)
-                  : "—"}{" "}
+                  : icon === "activity" && burn.kcal !== null
+                    ? fmt(burn.kcal)
+                    : "—"}{" "}
               <Text style={s.sub}>{unit}</Text>
             </Text>
             <Text style={s.sub}>
@@ -53,7 +57,11 @@ export default function Today() {
                 : !unit
                   ? "No active quests"
                   : icon === "activity"
-                    ? "No estimate"
+                    ? burn.known
+                      ? burn.known < burn.n
+                        ? "Partial estimate"
+                        : "Logged estimate"
+                      : "No estimate"
                     : summary.n
                       ? "Recorded"
                       : "No entries yet"}
