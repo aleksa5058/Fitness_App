@@ -2,7 +2,7 @@
   "expo": {
     "name": "Fitness Tracker",
     "slug": "fitness-tracker",
-    "version": "1.0.0",
+    "version": "0.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -25,7 +25,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.ACCESS_LOCAL_NETWORK"
       ],
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "favicon": "./assets/favicon.png"

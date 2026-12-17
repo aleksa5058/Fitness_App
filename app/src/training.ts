@@ -9,6 +9,7 @@ export const labels = {
   count: "Count",
   score: "Score",
   estimated_kcal: "Estimated kcal",
+  incline_percent: "Incline (%)",
 };
 export type Metric = keyof typeof labels;
 export const metrics = Object.keys(labels) as Metric[];
@@ -312,6 +313,32 @@ export const walking: Exercise = {
   metrics: ["distance_km", "duration_min", "estimated_kcal"],
   targets: {},
 };
+
+export const running: Exercise = {
+  ...walking,
+  id: "builtin-running",
+  name: "Running",
+  tags: "Running",
+};
+export const inclineWalking: Exercise = {
+  ...walking,
+  id: "builtin-incline-walking",
+  name: "Incline walking",
+  tags: "Walking, Incline",
+  metrics: [...walking.metrics, "incline_percent"],
+};
+
+export function standaloneActivities(library: Exercise[]) {
+  const quick = [walking, running, inclineWalking].map(
+    (preset) =>
+      library.find(
+        (activity) =>
+          activity.name.trim().toLowerCase() === preset.name.toLowerCase(),
+      ) ?? preset,
+  );
+  const pinned = new Set(quick.map((activity) => activity.id));
+  return [...quick, ...library.filter((activity) => !pinned.has(activity.id))];
+}
 
 export function previousWorkout(
   db: DB,

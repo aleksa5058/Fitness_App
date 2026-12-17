@@ -4,10 +4,21 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M6, Galaxy A35 acceptance.** The signed v1.0 APK and emulator
-release checks are complete. The 15 physical-device scenarios remain open.
+**Current milestone — 0.0.5 test build after M6.** Initial Galaxy A35 functionality
+is confirmed. The full physical-device checklist remains open.
 See [release verification](RELEASE_VERIFICATION.md) and the
 [Galaxy A35 checklist](GALAXY_A35_ACCEPTANCE.md).
+
+## 0.0.5 — Galaxy A35 feedback
+
+- Reusable recipes from the food library, with editable ingredient amounts and
+  servings both in the recipe and when logging a meal.
+- Hydration in mL with quick amounts, journal edits, daily and weekly totals,
+  and CSV and backup support.
+- Standalone Walking, Running, and Incline Walking presets, plus standalone
+  logging of exercises from the library.
+- Schema 7 migrates previous local records and accepts schema 6 JSON backups.
+  Android build number 3 allows an in-place update of the previous signed APK.
 
 ## M0 — Establish a reproducible local build
 
@@ -186,5 +197,4 @@ Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Ja
 Before M5, user-requested workflow updates added editable set duplication and
 copying from the previous Workout, day-month-year input and display, named
 Workout requirements in Quests, and a direct Walking entry. The schema 5
-upgrade and all 18 automated checks passed. Recent and frequent shortcuts
-and reusable meals stay in v1.1. See specification section 12 for the rest.
+upgrade and all 18 automated checks passed. Recent and frequent shortcuts stay in v1.1. See specification section 12 for the rest.

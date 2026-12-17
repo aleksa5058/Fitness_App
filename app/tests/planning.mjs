@@ -232,7 +232,7 @@ test("specific Workout Quests require each named Workout, including after migrat
     4,
   );
   db.execSync(
-    "DROP TABLE body_measurements; DROP TABLE quest_workout_requirements; PRAGMA user_version=4;",
+    "DROP TABLE recipe_entries; DROP TABLE recipes; DROP TABLE hydration_logs; DROP TABLE body_measurements; DROP TABLE quest_workout_requirements; PRAGMA user_version=4;",
   );
   migrate(db, catalog.foods);
   assert.deepEqual(quests(db, quest.id)[0].requirements, [

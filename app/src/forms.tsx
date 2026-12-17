@@ -1,3 +1,4 @@
+import { hydrationForDay } from "./hydration";
 import type { Measurement } from "./measurements";
 import { displayDate } from "./domain";
 import {
@@ -320,6 +321,7 @@ export function Journal({
     "SELECT * FROM supplement_logs WHERE local_date=?",
     day,
   );
+  const hydration = hydrationForDay(db, day);
   const training = nutritionOnly ? [] : history(db, { day });
   const measurements = nutritionOnly
     ? []
@@ -328,6 +330,7 @@ export function Journal({
         day,
       );
   if (
+    !hydration.length &&
     !foods.length &&
     !doses.length &&
     !training.length &&
@@ -342,10 +345,22 @@ export function Journal({
     );
   return (
     <>
-      {[...foods, ...doses, ...training, ...measurements]
+      {[...foods, ...doses, ...training, ...measurements, ...hydration]
         .sort((a, b) => b.local_time.localeCompare(a.local_time))
         .map((l) =>
-          "measurement_type" in l ? (
+          "amount_ml" in l ? (
+            <Card
+              key={l.id}
+              icon="droplet"
+              title={fmt(l.amount_ml) + " mL"}
+              detail={[l.local_time, "Hydration", l.notes]
+                .filter(Boolean)
+                .join(" · ")}
+              onPress={() =>
+                router.push({ pathname: "/hydration", params: { id: l.id } })
+              }
+            />
+          ) : "measurement_type" in l ? (
             <MeasurementCard key={l.id} row={l} />
           ) : "entries" in l ? (
             <TrainingCard key={l.id} log={l} />
@@ -383,7 +398,10 @@ export function Journal({
                 .filter(Boolean)
                 .join(" · ")}
               onPress={() =>
-                router.push({ pathname: "/food", params: { id: l.id } })
+                router.push({
+                  pathname: l.source === "recipe" ? "/recipe-entry" : "/food",
+                  params: { id: l.id },
+                })
               }
             />
           ),

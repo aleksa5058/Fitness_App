@@ -13,6 +13,8 @@ const tabs = [
 ] as const;
 const items = [
   ["Food", "coffee", "/food"],
+  ["Meal recipe", "book-open", "/recipes"],
+  ["Hydration", "droplet", "/hydration"],
   ["Workout", "layers", "/session?kind=Workout"],
   ["Activity", "activity", "/session?kind=Activity"],
   ["Supplement", "droplet", "/supplement"],

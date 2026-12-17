@@ -1,8 +1,9 @@
+import { hydrationTotal } from "../../hydration";
 import { questProgress, quests } from "../../planning";
 import { activityTotals, history } from "../../training";
 import { totals, fmt } from "../../food";
 import { localKey, weekRange } from "../../domain";
-import { Journal } from "../../forms";
+import { Button, Journal } from "../../forms";
 import { useFocusEffect, router } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
@@ -99,6 +100,27 @@ export default function Today() {
             )}
           </View>
         ))}
+      </View>
+      <View style={s.row}>
+        <View style={{ flex: 1 }}>
+          <Button
+            title={fmt(hydrationTotal(db, day)) + " mL · Log drink"}
+            onPress={() =>
+              router.push({ pathname: "/hydration", params: { day } })
+            }
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            title="Log activity"
+            onPress={() =>
+              router.push({
+                pathname: "/session",
+                params: { kind: "Activity", day },
+              })
+            }
+          />
+        </View>
       </View>
       <Text style={s.label}>Today’s journal</Text>
       <Journal day={day} />

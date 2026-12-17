@@ -154,6 +154,10 @@ export default function BackupScreen() {
                 · {data.body_measurements.length} measurements
               </Text>
               <Text style={s.sub}>
+                {data.recipes.length} recipes · {data.hydration_logs.length}{" "}
+                hydration entries
+              </Text>
+              <Text style={s.sub}>
                 Includes local app settings and reminder preferences.
               </Text>
             </View>

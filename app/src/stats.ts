@@ -1,3 +1,5 @@
+import type { Hydration } from "./hydration";
+import type { RecipeEntry } from "./recipes";
 import type { SQLiteDatabase as DB } from "expo-sqlite";
 import { localKey, monday, parseDisplayDate, shift } from "./domain.ts";
 import type { Dose, Log } from "./food";
@@ -48,6 +50,7 @@ export function dateRange(
         UNION ALL SELECT MIN(local_date), MAX(local_date) FROM supplement_logs
         UNION ALL SELECT MIN(local_date), MAX(local_date) FROM training_logs
         UNION ALL SELECT MIN(local_date), MAX(local_date) FROM body_measurements
+        UNION ALL SELECT MIN(local_date), MAX(local_date) FROM hydration_logs
       )
     `)!;
     return { start: bounds.start ?? today, end: bounds.end ?? today };
@@ -66,6 +69,8 @@ export type Records = {
   supplements: Dose[];
   training: Training[];
   measurements: Measurement[];
+  hydration: Hydration[];
+  recipeEntries: RecipeEntry[];
   quests: Quest[];
 };
 export function recordedBetween(db: DB, range: Range): Records {
@@ -74,7 +79,8 @@ export function recordedBetween(db: DB, range: Range): Records {
       | "food_logs"
       | "supplement_logs"
       | "training_logs"
-      | "body_measurements",
+      | "body_measurements"
+      | "hydration_logs",
   ) {
     return db.getAllSync<T>(
       "SELECT * FROM " +
@@ -91,6 +97,15 @@ export function recordedBetween(db: DB, range: Range): Records {
       "training_logs",
     ).map((log) => ({ ...log, entries: JSON.parse(log.entries) as Entry[] })),
     measurements: read<Measurement>("body_measurements"),
+    hydration: read<Hydration>("hydration_logs"),
+    recipeEntries: db
+      .getAllSync<Omit<RecipeEntry, "ingredients"> & { ingredients: string }>(
+        `SELECT r.* FROM recipe_entries r JOIN food_logs f ON f.id=r.food_log_id
+       WHERE f.local_date BETWEEN ? AND ? ORDER BY f.local_date,f.local_time,f.id`,
+        range.start,
+        range.end,
+      )
+      .map((row) => ({ ...row, ingredients: JSON.parse(row.ingredients) })),
     quests: quests(db),
   };
 }
@@ -102,6 +117,7 @@ export type Summary = {
   carbs_g: number;
   fat_g: number;
   food_count: number;
+  hydration_ml: number;
   logged_exercise_kcal: number | null;
   exercise_estimate_count: number;
   activity_adjusted_intake_kcal: number;
@@ -119,6 +135,7 @@ function emptyDay(date: string): Summary {
     carbs_g: 0,
     fat_g: 0,
     food_count: 0,
+    hydration_ml: 0,
     logged_exercise_kcal: null,
     exercise_estimate_count: 0,
     activity_adjusted_intake_kcal: 0,
@@ -144,6 +161,8 @@ export function dailySummary(records: Records) {
   };
   for (const item of [...records.supplements, ...records.measurements])
     get(item.local_date);
+  for (const drink of records.hydration)
+    get(drink.local_date).hydration_ml += drink.amount_ml;
   for (const food of records.food) {
     const day = get(food.local_date);
     day.food_count++;
@@ -184,6 +203,7 @@ export function weeklySummary(days: Summary[]) {
       "carbs_g",
       "fat_g",
       "food_count",
+      "hydration_ml",
       "exercise_estimate_count",
       "activity_adjusted_intake_kcal",
       "workout_count",

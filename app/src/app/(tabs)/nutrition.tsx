@@ -1,3 +1,4 @@
+import { hydrationTotal } from "../../hydration";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -63,6 +64,18 @@ export default function Nutrition() {
         </View>
       </View>
       <AddButtons day={day} />
+      <Card
+        title="Recipes"
+        icon="book-open"
+        detail="Create a recipe or log a saved meal"
+        onPress={() => router.push({ pathname: "/recipes", params: { day } })}
+      />
+      <Card
+        title={fmt(hydrationTotal(db, day)) + " mL hydration"}
+        detail="Tap to log a drink"
+        icon="droplet"
+        onPress={() => router.push({ pathname: "/hydration", params: { day } })}
+      />
       <Card
         title="Food library"
         detail={n + " foods · Search, create or edit"}

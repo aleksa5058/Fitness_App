@@ -1,3 +1,5 @@
+import { validIngredients, recipeTotals } from "./recipes.ts";
+import { keys as nutrientKeys } from "./food.ts";
 import type { SQLiteDatabase as DB } from "expo-sqlite";
 import { schemaVersion } from "./database.ts";
 import { isIsoDay } from "./domain.ts";
@@ -113,7 +115,7 @@ const fields = {
     id: identifier,
     food_id: nullable(identifier),
     name,
-    source: oneOf("bundled", "custom", "imported", "manual"),
+    source: oneOf("bundled", "custom", "imported", "manual", "recipe"),
     quantity: positive,
     unit,
     ...amounts,
@@ -181,6 +183,13 @@ const fields = {
     workout_name: name,
     required: integer(1, 1e9),
   },
+  recipes: { id: identifier, name, servings: positive, ingredients: encoded },
+  recipe_entries: {
+    food_log_id: identifier,
+    recipe_id: nullable(identifier),
+    ingredients: encoded,
+  },
+  hydration_logs: { id: identifier, amount_ml: positive, notes: note, ...when },
   body_measurements: {
     id: identifier,
     measurement_type: oneOf(...measurementTypes),
@@ -204,6 +213,7 @@ export type Backup = {
 const tables = Object.keys(fields) as Table[];
 const keys: Partial<Record<Table, string[]>> = {
   calorie_alert_days: ["local_date"],
+  recipe_entries: ["food_log_id"],
   workout_items: ["workout_id", "position"],
   quest_workout_requirements: ["quest_id", "workout_id"],
 };
@@ -354,6 +364,33 @@ function validateRelations(data: Tables) {
   }
   for (const row of data.food_logs)
     if (row.food_id !== null) ref("food_definitions", row.food_id);
+  for (const row of data.recipes) {
+    const ingredients = parseField(row.ingredients, "recipe ingredients");
+    if (!validIngredients(ingredients)) invalid("recipe ingredients");
+    const total = recipeTotals(ingredients);
+    if (nutrientKeys.some((key) => !number(0)(total[key])))
+      invalid("recipe totals");
+  }
+  for (const row of data.recipe_entries) {
+    const food = ref("food_logs", row.food_log_id);
+    if (
+      food.source !== "recipe" ||
+      food.unit !== "serving" ||
+      food.food_id !== null
+    )
+      invalid("recipe food log");
+    if (row.recipe_id !== null) ref("recipes", row.recipe_id);
+    const ingredients = parseField(
+      row.ingredients,
+      "logged recipe ingredients",
+    );
+    if (!validIngredients(ingredients)) invalid("logged recipe ingredients");
+    const total = recipeTotals(ingredients);
+    if (nutrientKeys.some((key) => total[key] !== food[key]))
+      invalid("logged recipe totals");
+  }
+  for (const row of data.food_logs)
+    if (row.source === "recipe") ref("recipe_entries", row.id);
   const linked = new Set<Scalar>();
   for (const row of data.supplement_logs) {
     if (row.linked_id === null) continue;
@@ -456,27 +493,36 @@ export function readBackup(raw: string): Backup {
     !record(parsed) ||
     parsed.kind !== kind ||
     parsed.formatVersion !== 1 ||
-    parsed.schemaVersion !== schemaVersion ||
+    (parsed.schemaVersion !== schemaVersion && parsed.schemaVersion !== 6) ||
     !timestamp(parsed.createdAt) ||
     !text(80, true)(parsed.appVersion)
   )
-    throw Error("Choose a Fitness Tracker backup from this database version.");
+    throw Error(
+      "Choose a Fitness Tracker backup from a supported database version.",
+    );
+  const addedTables: Table[] = ["recipes", "recipe_entries", "hydration_logs"];
+  const sourceTables =
+    parsed.schemaVersion === 6
+      ? tables.filter((table) => !addedTables.includes(table))
+      : tables;
   if (
     !record(parsed.tables) ||
-    Object.keys(parsed.tables).length !== tables.length
+    Object.keys(parsed.tables).length !== sourceTables.length
   )
     return invalid("table list");
+  const normalized = {} as Tables;
   let rows = 0;
   for (const table of tables) {
-    const values = parsed.tables[table];
+    const values = sourceTables.includes(table) ? parsed.tables[table] : [];
     if (!list(values)) return invalid("missing table " + table);
     rows += values.length;
     if (rows > maxRows) return invalid("too many rows");
     if (values.some((row) => !validRow(row, fields[table])))
       return invalid("rows in " + table);
+    normalized[table] = values as Row[];
   }
-  validateRelations(parsed.tables as Tables);
-  return parsed as Backup;
+  validateRelations(normalized);
+  return { ...(parsed as Backup), tables: normalized };
 }
 
 export function snapshotBackup(db: DB, appVersion: string, now: Date) {

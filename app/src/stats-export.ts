@@ -7,6 +7,7 @@ import {
   type Records,
 } from "./stats.ts";
 import type { Training } from "./training";
+import { portion } from "./food.ts";
 
 type Cell = string | number | boolean | null | undefined;
 export function csv(headers: string[], rows: Cell[][]) {
@@ -39,6 +40,7 @@ const summaryFields = [
   "duration_min",
   "exercise_estimate_count",
   "food_count",
+  "hydration_ml",
 ] as const;
 const metricUnits: Record<string, string> = {
   sets: "sets",
@@ -49,6 +51,7 @@ const metricUnits: Record<string, string> = {
   count: "count",
   score: "points",
   estimated_kcal: "kcal",
+  incline_percent: "%",
 };
 const estimateSource = (log: Training) =>
   log.kcal === null
@@ -100,6 +103,63 @@ export function exportFiles(
     });
   }
   return {
+    "hydration_logs.csv": csv(
+      [
+        "id",
+        "timestamp",
+        "local_date",
+        "amount_ml",
+        "notes",
+        "local_time",
+        "timezone",
+      ],
+      records.hydration.map((row) => [
+        row.id,
+        row.timestamp,
+        row.local_date,
+        row.amount_ml,
+        row.notes,
+        row.local_time,
+        row.zone,
+      ]),
+    ),
+    "recipe_ingredients.csv": csv(
+      [
+        "food_log_id",
+        "recipe_id",
+        "ingredient_number",
+        "food_id",
+        "food_name",
+        "quantity",
+        "unit",
+        "kcal",
+        "protein_g",
+        "carbs_g",
+        "fat_g",
+      ],
+      records.recipeEntries.flatMap((entry) =>
+        entry.ingredients.map((ingredient, index) => {
+          const amounts = portion(
+            ingredient,
+            ingredient.quantity,
+            ingredient.basis,
+          );
+          return [
+            entry.food_log_id,
+            entry.recipe_id,
+            index + 1,
+            ingredient.food_id,
+            ingredient.name,
+            ingredient.quantity,
+            ingredient.unit,
+            amounts.kcal,
+            amounts.protein,
+            amounts.carbs,
+            amounts.fat,
+          ];
+        }),
+      ),
+    ),
     "daily_summary.csv": csv(
       [...summaryFields],
       days.map((day) => summaryFields.map((key) => day[key])),
@@ -346,6 +406,7 @@ export function exportFiles(
             length: "cm for body and km for activities",
             duration: "min",
             nutrients: "g",
+            hydration: "mL",
             volume: "kg × repetitions",
           },
           caveats: [
@@ -353,6 +414,7 @@ export function exportFiles(
             "A blank expenditure, distance or duration means unreported. Each completed session contributes one calorie estimate. Manual session totals replace exercise sums.",
             "Rollups include recorded dates. Weekly data includes only records inside the chosen range and uses Monday as the week start.",
             "Quest rows use currently saved Quest rules and include weeks with recorded data plus the current week when selected.",
+            "Logged recipe totals appear once in food_logs.csv. Ingredient rows are their breakdown.",
             "This export is for analysis. Use the app’s full backup to restore data.",
           ],
         },

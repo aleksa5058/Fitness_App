@@ -15,6 +15,13 @@ edit it or confirm deletion. Choose daily reference targets in Today → Setting
   Food library. Enter nutrition for the chosen reference amount. Servings use
   one serving as the basis. Quantity changes scale nutrients before manual
   adjustments. Changes to the catalog preserve previously logged values.
+- In Recipes, combine foods from the library and set the number of servings the
+  batch makes. Log recipe lets you change the serving count, ingredient amounts,
+  and ingredients for that meal. The journal saves the meal as one nutrition
+  entry and keeps the ingredient amounts used at the time.
+- Use Log drink in Today or Nutrition to record hydration in mL. Use a quick
+  amount or enter your own. Calendar supports logging on a past date, and
+  Stats shows daily or weekly hydration totals.
 - Creatine and whey default to dose only. For whey, link a food on the same
   day or add a gram-based food with the dose. Only food logs contribute to
   totals. Edit linked nutrition separately from the dose. Unlink before moving
@@ -38,10 +45,11 @@ for walking and keep Estimated kcal enabled to enter a manual estimate.
   reps × kg for rows with both values, with no multiplier for unilateral work.
   Use the copy icon to duplicate a set. Copy sets from last Workout fills
   matching exercises with no sets entered yet. Copied sets stay editable.
-- Use Log activity for Walking or any library exercise. A Workout template is
-  optional. Choose a date in Calendar for
-  historical logging. Tap a record in History, Today or Calendar to edit or
-  delete it. Entries are saved on completion. There is no draft recovery.
+- Use Log activity in Today, Workouts, or the plus menu to record Walking,
+  Running, Incline Walking, or any exercise in your library on its own. Incline
+  Walking accepts incline as a percentage. Choose a date in Calendar for
+  historical logging. Tap a completed record in History, Today or Calendar to
+  edit or delete it.
 - The session estimate overrides individual estimates. If omitted, known
   estimates are summed once. Unreported calories stay unknown.
 - Schema 3 stores ordered Workout items and completed records separately.
@@ -84,9 +92,10 @@ Android share sheet. Android restricts direct access to certain folder roots.
 Custom boundaries are inclusive. The This week and Last 12 weeks presets end
 today. Rollups include recorded dates, and unknown exercise estimates are blank.
 Activity-adjusted intake subtracts known logged exercise calories from recorded food.
+The ZIP also includes hydration entries and ingredient details for logged recipes.
 
 **Export Backup** in Settings saves a complete JSON snapshot. **Restore Backup**
-accepts a format 1 backup from schema 6, up to 32 MiB and 250,000 rows. Preview
+accepts a format 1 backup from schema 6 or 7, up to 32 MiB and 250,000 rows. Preview
 the file before confirming replacement of local data. The app validates IDs,
 values and references and applies replacement in one SQLite transaction.
 Reminder preferences are restored and schedules are reconciled with Android.
@@ -134,6 +143,10 @@ Version 1 seeds assets/foods.json once. Version 2 adds food and supplement histo
 starter file. Use migrations for later updates. Uninstalling removes local data.
 
 ## Signed APK for the Galaxy A35
+
+The 0.0.5 test APK is saved locally as `release/Fitness-Tracker-0.0.5-3.apk`.
+It uses the same app ID and signing key as the previous test APK, with Android
+build number 3 for an in-place update.
 
 From `app/` in a clean checkout, with the SDK and JDK environment listed above,
 run the local build script.

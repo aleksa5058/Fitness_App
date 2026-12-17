@@ -18,15 +18,19 @@ const capture = {
       }) + ";",
     ),
 };
+const serial = process.env.FITNESS_TEST_ANDROID_SERIAL;
+const deviceArgs = serial ? ["-s", serial] : ["-e"];
+const avdName = process.env.FITNESS_TEST_ANDROID_AVD ?? "Fitness_API_37";
+
 assert.equal(
-  execFileSync("adb", ["-e", "emu", "avd", "name"], { encoding: "utf8" })
+  execFileSync("adb", [...deviceArgs, "emu", "avd", "name"], { encoding: "utf8" })
     .split("\n")[0]
     .trim(),
-  "Fitness_API_37",
+  avdName,
 );
 migrate(capture, catalog.foods);
-const commit = "PRAGMA user_version=6; COMMIT;";
-sql[sql.length - 1] = sql.at(-1).split("PRAGMA user_version=6")[0];
+const commit = "PRAGMA user_version=7; COMMIT;";
+sql[sql.length - 1] = sql.at(-1).split("PRAGMA user_version=7")[0];
 const input =
   [
     ".bail on",
@@ -40,14 +44,14 @@ const input =
     "SELECT count(*) FROM food_definitions;",
     "PRAGMA integrity_check;",
   ].join("\n") + "\n";
-const output = execFileSync("adb", ["-e", "shell", "sqlite3", ":memory:"], {
+const output = execFileSync("adb", [...deviceArgs, "shell", "sqlite3", ":memory:"], {
   input,
   encoding: "utf8",
 });
 assert.deepEqual(output.trim().split(/\s+/), [
   "0",
   "0",
-  "6",
+  "7",
   String(catalog.foods.length),
   "ok",
 ]);

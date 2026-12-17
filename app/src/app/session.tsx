@@ -20,7 +20,8 @@ import {
   singleFields,
   amount,
   storeTraining,
-  walking,
+  standaloneActivities,
+  labels,
   previousWorkout,
   matchingPreviousSets,
   duplicateSet,
@@ -122,6 +123,7 @@ function Performed({
 }
 export default function Session() {
   const db = useSQLiteContext();
+  const [activityQuery, searchActivity] = useState("");
   const p = useLocalSearchParams<{
     id?: string;
     kind?: string;
@@ -143,9 +145,9 @@ export default function Session() {
     if (workout && p.template)
       return templates(db).find((template) => template.id === p.template);
     if (!workout && p.exercise) {
-      const activity =
-        exercises(db).find((exercise) => exercise.id === p.exercise) ??
-        (p.exercise === walking.id ? walking : undefined);
+      const activity = standaloneActivities(exercises(db)).find(
+        (exercise) => exercise.id === p.exercise,
+      );
       if (activity)
         return { id: activity.id, name: activity.name, items: [activity] };
     }
@@ -196,11 +198,14 @@ export default function Session() {
   }
   if (!rows.length) {
     const library = exercises(db);
-    const activities = library.some(
-      (activity) => activity.name.trim().toLowerCase() === "walking",
-    )
-      ? library
-      : [walking, ...library];
+    const query = activityQuery.trim().toLowerCase();
+    const activities = workout
+      ? []
+      : standaloneActivities(library).filter((activity) =>
+          [activity.name, activity.tags, activity.category].some((value) =>
+            value.toLowerCase().includes(query),
+          ),
+        );
     const choices = workout
       ? templates(db, library)
       : activities.map((e) => ({ name: e.name, id: e.id, items: [e] }));
@@ -221,6 +226,17 @@ export default function Session() {
             router.push(workout ? "/workout" : "/exercise?preset=Cardio")
           }
         />
+        {!workout && (
+          <Input
+            label="Find activity"
+            value={activityQuery}
+            set={searchActivity}
+            hint="Activity or tag"
+          />
+        )}
+        {!choices.length && !workout && (
+          <Text style={s.sub}>No matching activities.</Text>
+        )}
         {choices.map((t) => (
           <Card
             key={t.id}
@@ -229,9 +245,7 @@ export default function Session() {
             detail={
               workout
                 ? t.items.map((e) => e.name).join(" · ")
-                : t.id === walking.id
-                  ? "Log distance, time or estimated calories"
-                  : t.items[0].category
+                : t.items[0].metrics.map((metric) => labels[metric]).join(" · ")
             }
             onPress={() => start(t)}
           />

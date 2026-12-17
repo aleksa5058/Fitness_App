@@ -28,6 +28,20 @@ import {
   storeTraining,
   walking,
 } from "../src/training.ts";
+import {
+  getRecipes,
+  getRecipeEntry,
+  ingredientFromFood,
+  saveRecipe,
+  logRecipe,
+  scaleIngredients,
+} from "../src/recipes.ts";
+import { saveHydration, hydrationTotal } from "../src/hydration.ts";
+import {
+  inclineWalking,
+  running,
+  standaloneActivities,
+} from "../src/training.ts";
 import catalog from "../assets/foods.json" with { type: "json" };
 
 process.env.TZ = "Europe/Belgrade";
@@ -295,3 +309,163 @@ export function makeBackupFixture() {
     db.close();
   }
 }
+
+test("recipe servings and overrides save one meal and keep its ingredient snapshots", (t) => {
+  const db = open();
+  t.after(db.close);
+  const chicken = db.getFirstSync(
+    "SELECT * FROM food_definitions WHERE id=?",
+    catalog.foods[0].id,
+  );
+  const milk = db.getFirstSync(
+    "SELECT * FROM food_definitions WHERE unit='ml' ORDER BY id LIMIT 1",
+  );
+  const batch = [
+    { ...ingredientFromFood(chicken), quantity: 400 },
+    { ...ingredientFromFood(milk), quantity: 200 },
+  ];
+  saveRecipe(db, {
+    id: "recipe",
+    name: "Chicken bowl",
+    servings: 4,
+    ingredients: batch,
+  });
+  const base = scaleIngredients(getRecipes(db, "recipe")[0].ingredients, 1 / 4);
+  const changed = scaleIngredients([{ ...base[0], quantity: 125 }, base[1]], 2);
+  logRecipe(
+    db,
+    {
+      ...when,
+      id: "bowl",
+      name: "Chicken bowl",
+      quantity: 2,
+      meal: "Lunch",
+      notes: "",
+    },
+    "recipe",
+    changed,
+  );
+  assert.equal(getRecipes(db, "recipe")[0].ingredients[0].quantity, 400);
+  assert.equal(getRecipeEntry(db, "bowl").ingredients[0].quantity, 250);
+  assert.equal(getRecipeEntry(db, "bowl").ingredients[1].quantity, 100);
+  const range = dateRange(db, "Last 7 days", now);
+  const day = dailySummary(recordedBetween(db, range))[0];
+  assert.equal(day.food_count, 1);
+  assert.equal(
+    day.food_kcal,
+    (chicken.kcal * 250) / chicken.basis + (milk.kcal * 100) / milk.basis,
+  );
+  db.runSync("DELETE FROM food_definitions WHERE id=?", chicken.id);
+  db.runSync("DELETE FROM recipes WHERE id=?", "recipe");
+  assert.equal(getRecipeEntry(db, "bowl").recipe_id, null);
+  assert.equal(getRecipeEntry(db, "bowl").ingredients[0].quantity, 250);
+  assert.equal(
+    dailySummary(recordedBetween(db, range))[0].food_kcal,
+    day.food_kcal,
+  );
+  db.runSync("DELETE FROM food_logs WHERE id=?", "bowl");
+  assert.equal(getRecipeEntry(db, "bowl"), null);
+});
+
+test("hydration and standalone incline activity integrate with stats and backup upgrades", (t) => {
+  const db = open(),
+    restored = open();
+  t.after(db.close);
+  t.after(restored.close);
+  populate(db);
+  const first = { ...when, id: "first-drink", amount_ml: 250, notes: "Water" };
+  saveHydration(db, first);
+  saveHydration(db, { ...first, id: "second-drink", amount_ml: 500 });
+  assert.equal(hydrationTotal(db, today), 750);
+  saveHydration(db, { ...first, amount_ml: 300 });
+  assert.equal(hydrationTotal(db, today), 800);
+  const presets = standaloneActivities([]);
+  assert.ok(presets.some((activity) => activity.id === running.id));
+  assert.ok(presets.some((activity) => activity.id === inclineWalking.id));
+  storeTraining(
+    db,
+    {
+      ...when,
+      id: "incline",
+      kind: "Activity",
+      name: inclineWalking.name,
+      template_id: null,
+      notes: "",
+      kcal_override: null,
+    },
+    [
+      {
+        ...draft(inclineWalking),
+        values: { incline_percent: "7.5", duration_min: "25" },
+      },
+    ],
+  );
+  const range = dateRange(db, "Last 30 days", now);
+  const data = recordedBetween(db, range);
+  assert.equal(
+    data.training.find((row) => row.id === "incline").template_id,
+    null,
+  );
+  assert.equal(dailySummary(data)[0].hydration_ml, 800);
+  assert.equal(weeklySummary(dailySummary(data))[0].hydration_ml, 800);
+  const exported = unzipSync(statsZip(data, range, today, now));
+  assert.match(
+    strFromU8(exported["exercise_metrics.csv"]),
+    /"incline_percent",7\.5,"%"/,
+  );
+  assert.match(
+    strFromU8(exported["hydration_logs.csv"]),
+    /,"2026-12-16",300,"Water",/,
+  );
+
+  const chicken = db.getFirstSync(
+    "SELECT * FROM food_definitions WHERE id=?",
+    catalog.foods[0].id,
+  );
+  const ingredient = ingredientFromFood(chicken);
+  saveRecipe(db, {
+    id: "saved-recipe",
+    name: "Lunch",
+    servings: 1,
+    ingredients: [ingredient],
+  });
+  logRecipe(
+    db,
+    {
+      ...when,
+      id: "saved-meal",
+      name: "Lunch",
+      quantity: 1,
+      meal: "Lunch",
+      notes: "",
+    },
+    "saved-recipe",
+    [ingredient],
+  );
+  const backup = snapshotBackup(db, "0.0.5", now);
+  replaceFromBackup(restored, readBackup(JSON.stringify(backup)));
+  assert.deepEqual(
+    snapshotBackup(restored, "0.0.5", now).tables,
+    backup.tables,
+  );
+  const corrupt = JSON.parse(JSON.stringify(backup));
+  corrupt.tables.recipe_entries[0].food_log_id = "missing";
+  assert.throws(() => readBackup(JSON.stringify(corrupt)), /missing reference/);
+  delete backup.tables.recipes;
+  delete backup.tables.recipe_entries;
+  delete backup.tables.hydration_logs;
+  backup.tables.food_logs = backup.tables.food_logs.filter(
+    (log) => log.source !== "recipe",
+  );
+  backup.tables.training_logs = backup.tables.training_logs.filter(
+    (log) => log.id !== "incline",
+  );
+  backup.schemaVersion = 6;
+  replaceFromBackup(restored, readBackup(JSON.stringify(backup)));
+  assert.equal(hydrationTotal(restored, today), 0);
+  assert.equal(getRecipes(restored).length, 0);
+  assert.equal(
+    restored.getFirstSync("SELECT name FROM food_logs WHERE id='meal'").name,
+    "Piletina – M5",
+  );
+});

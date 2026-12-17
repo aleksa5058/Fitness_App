@@ -46,7 +46,14 @@ const strengthMetrics = [
   ["Total reps", "reps", "reps"],
   ["Volume", "volume", "kg × reps"],
 ] as const;
-const tabs = ["Nutrition", "Strength", "Activity", "Quests", "Body"] as const;
+const tabs = [
+  "Nutrition",
+  "Strength",
+  "Activity",
+  "Hydration",
+  "Quests",
+  "Body",
+] as const;
 type Panel = (typeof tabs)[number];
 
 function Strength({ records }: { records: Records }) {
@@ -182,7 +189,9 @@ export default function Stats() {
         current={panel}
         onChange={(value) => setPanel(value as Panel)}
       />
-      {(panel === "Nutrition" || panel === "Activity") && (
+      {(panel === "Nutrition" ||
+        panel === "Activity" ||
+        panel === "Hydration") && (
         <Options
           items={["Daily", "Weekly"]}
           current={period}
@@ -251,6 +260,23 @@ export default function Stats() {
               calories to the chart.
             </Text>
           )}
+        </>
+      )}
+      {panel === "Hydration" && (
+        <>
+          <Button
+            title="Log hydration"
+            primary
+            onPress={() => router.push("/hydration")}
+          />
+          <Chart
+            key={period + "hydration"}
+            title={period + " hydration"}
+            unit="mL"
+            points={groups
+              .filter((day) => day.hydration_ml > 0)
+              .map((day) => ({ date: day.date, value: day.hydration_ml }))}
+          />
         </>
       )}
       {panel === "Quests" && (

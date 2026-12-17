@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$OutputDirectory = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'release'),
+    [string]$OutputDirectory,
     [ValidateSet('arm64-v8a,x86_64', 'arm64-v8a', 'x86_64')]
     [string]$Architectures = 'arm64-v8a,x86_64',
     [ValidateRange(0, 2100000000)]
@@ -10,6 +10,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $sourceDirectory = Split-Path -Parent $PSScriptRoot
+if (!$OutputDirectory) {
+    $OutputDirectory = Join-Path (Split-Path -Parent $sourceDirectory) 'release'
+}
 $sdkDirectory = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $toolsDirectory = Join-Path $sdkDirectory 'build-tools\37.0.0'
 $signer = Join-Path $toolsDirectory 'apksigner.bat'

@@ -11,7 +11,7 @@ type Food = {
   };
 };
 type Connection = Pick<SQLiteDatabase, "execSync" | "getFirstSync" | "runSync">;
-export const schemaVersion = 6;
+export const schemaVersion = 7;
 export function migrate(db: Connection, foods: Food[]) {
   db.execSync("PRAGMA foreign_keys=ON;");
   const version = db.getFirstSync<{ user_version: number }>(
@@ -109,7 +109,8 @@ INSERT INTO quest_workout_requirements
  FROM quests q LEFT JOIN workouts w ON w.id=q.filter_value
  WHERE q.metric='workouts' AND q.filter_kind='workout';
 `);
-    db.execSync(`
+    if (version < 6)
+      db.execSync(`
 CREATE TABLE body_measurements(
  id TEXT PRIMARY KEY NOT NULL, measurement_type TEXT NOT NULL CHECK(measurement_type IN ('Weight','Waist','Hips','Chest','Upper arm','Thigh','Calf','Neck','Other circumference')),
  value REAL NOT NULL CHECK(value>0 AND value<=10000),
@@ -117,6 +118,20 @@ CREATE TABLE body_measurements(
  notes TEXT NOT NULL, local_date TEXT NOT NULL, local_time TEXT NOT NULL, timestamp TEXT NOT NULL, zone TEXT NOT NULL
 );
 CREATE INDEX measurement_date ON body_measurements(local_date,local_time);
+`);
+    db.execSync(`
+CREATE TABLE recipes(
+ id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, servings REAL NOT NULL CHECK(servings>0), ingredients TEXT NOT NULL
+);
+CREATE TABLE recipe_entries(
+ food_log_id TEXT PRIMARY KEY NOT NULL REFERENCES food_logs(id) ON DELETE CASCADE,
+ recipe_id TEXT REFERENCES recipes(id) ON DELETE SET NULL, ingredients TEXT NOT NULL
+);
+CREATE TABLE hydration_logs(
+ id TEXT PRIMARY KEY NOT NULL, amount_ml REAL NOT NULL CHECK(amount_ml>0 AND amount_ml<=1000000000),
+ notes TEXT NOT NULL, local_date TEXT NOT NULL, local_time TEXT NOT NULL, timestamp TEXT NOT NULL, zone TEXT NOT NULL
+);
+CREATE INDEX hydration_date ON hydration_logs(local_date,local_time);
 PRAGMA user_version=${schemaVersion}; COMMIT`);
   } catch (e) {
     db.execSync("ROLLBACK");

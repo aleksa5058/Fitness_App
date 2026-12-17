@@ -101,6 +101,30 @@ export default function Calendar() {
       <DayPlans day={localKey(selected)} />
       <Text style={s.label}>Journal</Text>
       <AddButtons day={localKey(selected)} />
+      <View style={s.row}>
+        <View style={{ flex: 1 }}>
+          <Button
+            title="Log a recipe"
+            onPress={() =>
+              router.push({
+                pathname: "/recipes",
+                params: { day: localKey(selected) },
+              })
+            }
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            title="Log hydration"
+            onPress={() =>
+              router.push({
+                pathname: "/hydration",
+                params: { day: localKey(selected) },
+              })
+            }
+          />
+        </View>
+      </View>
       <StartButtons day={localKey(selected)} />
       <Button
         title="+ Body measurement"
