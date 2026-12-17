@@ -4,9 +4,10 @@
 Use the [HTML preview](fitness_tracker_forms_preview.html) for appearance and the
 [starter catalog](fitness_tracker_food_library_starter.json) for seeding and import tests.
 
-**Current milestone — M6, release verification.** M5 verified on Android API 37. Check a box only
-after verification. Record commands, results, device details and remaining limitations
-in the milestone log. Scenario numbers refer to section 9 of the specification.
+**Current milestone — M6, Galaxy A35 acceptance.** The signed v1.0 APK and emulator
+release checks are complete. The 15 physical-device scenarios remain open.
+See [release verification](RELEASE_VERIFICATION.md) and the
+[Galaxy A35 checklist](GALAXY_A35_ACCEPTANCE.md).
 
 ## M0 — Establish a reproducible local build
 
@@ -144,13 +145,13 @@ file sharing outside database transactions and handle failures separately.
 
 - [ ] Run all 15 scenarios on the A35 with synthetic data. Record APK version,
   OS, One UI, results and outstanding issues. Mark untested cases explicitly.
-- [ ] Audit dependencies, merged permissions, network traffic, storage, signing
+- [x] Audit dependencies, merged permissions, network traffic, storage, signing
   and OS backup policy. Disable automatic cloud backup for private records and
   document device transfer behavior. Warn before sharing unencrypted files.
-- [ ] Rebuild from clean checkout with npm.cmd ci, reproduce native generation
+- [x] Rebuild from clean checkout with npm.cmd ci, reproduce native generation
   and assemble a signed standalone APK locally. Protect signing keys outside Git.
   Verify installation, offline restart and upgrade without data loss.
-- [ ] Finish README with build, test, install, recovery, storage, privacy and
+- [x] Finish README with build, test, install, recovery, storage, privacy and
   limitations. Verify no account or remote service is required (14, 15).
 
 ## Working agreement and progress
@@ -171,6 +172,7 @@ Keep main buildable once the scaffold lands.
 | 2026-12-16 | M3 verified | API 37 restart retained 12 reps at 8, 8 and 10 kg (312 kg volume) after template edit. Walk retained 5 km without kcal. Override, deletion and quick-add passed. 11 checks passed. | M4 planning and Weekly Quests. Recheck charts in M5. |
 | 2026-12-16 | M4 verified | API 37 upgrade, Quest progress, plan reschedule/skip/complete and alarm cancellation, denied permissions, Sunday reminder and once-daily calorie alerts verified. 14 checks passed. | M5 statistics and recovery |
 | 2026-12-16 | M5 verified | API 37 offline clean-install restore, invalid link rejection, complete 15-table JSON round-trip, chart edits and restore, reminder reconciliation, and independently parsed 30-day ZIP. 22 checks passed including simulated mid-restore rollback. | M6 release audit and A35 APK |
+| 2026-12-17 | M6 APK verified | Signed ARM64 and x86-64 APK, 16 KB alignment, Android 17 offline install and in-place upgrade, bounded imports, local alarm and alert checks, and no app bytes in the emulator network sample. | Run the 15 Galaxy A35 acceptance scenarios |
 
 Android Studio 2026.2.3.6 registered in Windows. Installer exit 1223, bundled Java and startup libraries verified, GUI first launch untested. Development runs via CLI.
 
