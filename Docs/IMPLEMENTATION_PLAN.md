@@ -163,6 +163,13 @@ Run type checks, lint and relevant automated tests per change. Use real Android
 SQLite for migration tests and a device for permissions and lifecycle checks.
 Keep main buildable once the scaffold lands.
 
+Use `0.x.x` for future test APKs. Reserve `1.0.0` for the first build the
+owner explicitly approves for full release. Before building the next test
+APK, set `expo.version` in `app/app.json` to the chosen `0.x.x` version and
+increase `expo.android.versionCode` above the last distributed build. The
+existing `Fitness-Tracker-1.0.0-2.apk` predates this convention and remains
+the Galaxy A35 test candidate.
+
 | Date | Milestone | Evidence | Next step |
 | --- | --- | --- | --- |
 | 2026-12-16 | M0 started | Initial docs pushed, Windows tools inspected | Install and verify toolchain |
